@@ -7,9 +7,6 @@
 export const API_URL =
   process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000";
 
-export const DISCLAIMER =
-  "For information only — not medical advice. Ask your pharmacist or doctor before changing any medicine.";
-
 export type Provenance = "database" | "web-unverified";
 export type ScanList = "prescription" | "dispensed";
 export type RiskLevel = "Low" | "Warning" | "Unknown" | "High";
@@ -126,6 +123,35 @@ export interface MedicineRequest {
   status: RequestStatus;
 }
 
+export type ReconcileRowStatus =
+  | "matched"
+  | "substituted"
+  | "wrong_strength"
+  | "missing"
+  | "extra";
+
+export interface ReconcileRow {
+  prescribed: Medicine | null;
+  dispensed: Medicine | null;
+  status: ReconcileRowStatus;
+  dose_difference: boolean;
+  unverified: boolean;
+  note: string;
+}
+
+export interface ReconcileReport {
+  status: "all_matched" | "needs_attention";
+  summary: {
+    matched: number;
+    substituted: number;
+    missing: number;
+    extra: number;
+    wrong_strength: number;
+    dose_differences: number;
+  };
+  rows: ReconcileRow[];
+}
+
 /** Error carrying the backend's `{detail: "..."}` message — never a stack trace. */
 export class ApiError extends Error {
   status: number;
@@ -164,18 +190,32 @@ export async function checkHealth(): Promise<boolean> {
 }
 
 /**
- * Scan an image. No mode choice: the backend always runs intake in
- * auto mode (printed vs handwritten is detected from the image) and
- * the result's `prescription.source` says which reader was used.
+ * Which reader runs the scan: "auto" = PaddleOCR first, vision LLM
+ * fallback; "llm" = the vision LLM reads the image directly, no OCR
+ * pass. The toggle in ScanForm switches between them (and re-scans),
+ * so the two can be compared on the same image.
+ */
+export type ReaderMode = "auto" | "llm";
+
+/**
+ * Scan an image. `opts.reader` picks the reader: "llm" skips
+ * PaddleOCR and sends the image straight to the vision LLM — a
+ * handwritten prescription reads badly under OCR and costs a model
+ * load plus a wasted pass. "auto" runs intake in auto mode (printed
+ * vs handwritten is detected from the image) and the result's
+ * `prescription.source` says which reader was used. The default is
+ * "llm" (it won the Dec 1 A/B test on the Seclo strip).
  * See PHASE4_UI_SPEC §1.
  */
 export async function scanImage(
   image: File,
   list: ScanList,
+  opts?: { reader?: ReaderMode },
 ): Promise<ScanResponse> {
   const form = new FormData();
   form.append("image", image);
   form.append("list", list);
+  form.append("reader", opts?.reader ?? "llm");
   const res = await fetch(`${API_URL}/api/scan`, {
     method: "POST",
     body: form,
@@ -183,18 +223,46 @@ export async function scanImage(
   return jsonOrThrow<ScanResponse>(res);
 }
 
-/** POST /api/report and return the PDF as a Blob for download. */
-export async function fetchReportPdf(
+/**
+ * Scan several images as one batch — a prescription plus the medicine
+ * strips, or several strips on their own. The backend reads each
+ * image the same way scanImage reads one, merges the medicines
+ * (identical ones counted once) and assesses them together, so one
+ * report covers all of them. Same response shape as scanImage, with
+ * prescription.image_count = number of images scanned. At most 10
+ * images per batch.
+ */
+export async function scanBatch(
+  images: File[],
+  list: ScanList,
+  opts?: { reader?: ReaderMode },
+): Promise<ScanResponse> {
+  const form = new FormData();
+  for (const image of images) form.append("images", image);
+  form.append("list", list);
+  form.append("reader", opts?.reader ?? "llm");
+  const res = await fetch(`${API_URL}/api/scan-batch`, {
+    method: "POST",
+    body: form,
+  });
+  return jsonOrThrow<ScanResponse>(res);
+}
+
+/**
+ * POST /api/reconcile — compare a prescribed list against the
+ * dispensed medicines. Throws ApiError (422 when the prescribed
+ * side has no medicines).
+ */
+export async function reconcile(
   prescription: Prescription,
-  report: SafetyReport | null,
-): Promise<Blob> {
-  const res = await fetch(`${API_URL}/api/report`, {
+  dispensed: Prescription,
+): Promise<ReconcileReport> {
+  const res = await fetch(`${API_URL}/api/reconcile`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ prescription, report }),
+    body: JSON.stringify({ prescription, dispensed }),
   });
-  if (!res.ok) throw await parseError(res);
-  return await res.blob();
+  return jsonOrThrow<ReconcileReport>(res);
 }
 
 export async function sendChat(

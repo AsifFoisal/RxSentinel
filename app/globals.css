@@ -4,9 +4,10 @@
    Deep ink-navy + teal brand accent; risk colours match the engine:
    Low emerald / Warning amber / Unknown slate / High red. */
 @theme {
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-sora), var(--font-inter), ui-sans-serif,
-    system-ui, sans-serif;
+  --font-sans: var(--font-inter), var(--font-hind-siliguri),
+    ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-sora), var(--font-inter),
+    var(--font-hind-siliguri), ui-sans-serif, system-ui, sans-serif;
 
   /* Ink navy scale */
   --color-ink-50: #f2f6f9;
@@ -36,6 +37,14 @@
   --color-risk-unknown: #64748b;
   --color-risk-high: #dc2626;
 
+  /* Landing palette (dark) — the scan page uses these so it matches
+     the landing: night background, mist text, fog muted, teal accent. */
+  --color-night: #070b14;
+  --color-mist: #e9f0ff;
+  --color-fog: #94a5c4;
+  --color-accent: #2dd4bf;
+  --font-grotesk: var(--font-space-grotesk), "Space Grotesk", sans-serif;
+
   --shadow-soft:
     0 1px 2px rgb(10 17 32 / 0.05), 0 8px 24px -12px rgb(10 17 32 / 0.18);
   --shadow-lift:
@@ -51,6 +60,31 @@
     to {
       opacity: 1;
       transform: translateY(0);
+    }
+  }
+
+  /* Camera scan laser: sweeps the captured still top to bottom, looping. */
+  --animate-camera-laser: camera-laser 2.4s linear infinite;
+
+  @keyframes camera-laser {
+    from {
+      top: -6%;
+    }
+    to {
+      top: 106%;
+    }
+  }
+
+  /* Camera scan shimmer over the captured still. */
+  --animate-camera-shimmer: camera-shimmer 3s ease-in-out infinite;
+
+  @keyframes camera-shimmer {
+    0%,
+    100% {
+      opacity: 0.35;
+    }
+    50% {
+      opacity: 1;
     }
   }
 }
@@ -88,5 +122,28 @@
 @keyframes file-drop-spin {
   to {
     transform: rotate(360deg);
+  }
+}
+
+/* Print: only the Bangla report (ReportPrintView) prints — the app
+   chrome (header, hero, form, chat, bottom bar) and the on-screen
+   results stay on screen. */
+@page {
+  size: A4;
+  margin: 16mm;
+}
+
+@media print {
+  header,
+  footer {
+    display: none !important;
+  }
+
+  .print-hide {
+    display: none !important;
+  }
+
+  body {
+    background: #fff !important;
   }
 }

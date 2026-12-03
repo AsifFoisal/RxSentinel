@@ -1,8 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Sora } from "next/font/google";
-import Link from "next/link";
+import { Hind_Siliguri, Inter, Sora, Space_Grotesk } from "next/font/google";
 import "./globals.css";
-import Disclaimer from "@/components/Disclaimer";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -17,10 +15,25 @@ const sora = Sora({
   weight: ["600", "700", "800"],
 });
 
+const hindSiliguri = Hind_Siliguri({
+  subsets: ["bengali", "latin"],
+  variable: "--font-hind-siliguri",
+  display: "swap",
+  weight: ["400", "500", "600", "700"],
+});
+
+// The landing's English display font.
+const spaceGrotesk = Space_Grotesk({
+  subsets: ["latin"],
+  variable: "--font-space-grotesk",
+  display: "swap",
+  weight: ["400", "500", "700"],
+});
+
 export const metadata: Metadata = {
   title: "RxSentinel — Medicine Safety Check",
   description:
-    "Scan a prescription or medicine packs and check for interactions, duplicate ingredients, dose load and expiry.",
+    "প্রেসক্রিপশন বা ওষুধের প্যাকেটের ছবি স্ক্যান করে মিথস্ক্রিয়া, একই উপাদান, মাত্রা ও মেয়াদ যাচাই করুন।",
   appleWebApp: {
     capable: true,
     title: "RxSentinel",
@@ -41,42 +54,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
+    <html lang="bn">
       <body
-        className={`${inter.variable} ${sora.variable} min-h-screen bg-ink-50 font-sans text-ink-900 antialiased`}
+        className={`${inter.variable} ${sora.variable} ${hindSiliguri.variable} ${spaceGrotesk.variable} min-h-screen bg-ink-50 font-sans text-ink-900 antialiased`}
       >
-        <header className="sticky top-0 z-40 border-b border-ink-100 bg-white/85 pt-safe backdrop-blur-md">
-          <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-4 sm:px-6">
-            <Link href="/" className="flex items-center gap-2.5">
-              <span className="grid h-9 w-9 place-items-center rounded-xl bg-ink-900 font-display text-sm font-bold text-white shadow-soft">
-                Rx
-              </span>
-              <span className="font-display text-lg font-bold tracking-tight text-ink-900">
-                RxSentinel
-              </span>
-            </Link>
-            <nav className="flex items-center gap-1 text-sm font-medium">
-              <Link
-                href="/"
-                className="min-h-11 rounded-full px-4 py-2 text-ink-600 transition hover:bg-ink-100 hover:text-ink-900"
-              >
-                Scan
-              </Link>
-              <Link
-                href="/admin"
-                className="min-h-11 rounded-full px-4 py-2 text-ink-600 transition hover:bg-ink-100 hover:text-ink-900"
-              >
-                Admin
-              </Link>
-            </nav>
-          </div>
-        </header>
-        <main className="mx-auto max-w-5xl px-4 pb-28 pt-8 sm:px-6 md:pb-12">
-          {children}
-        </main>
-        <footer className="mx-auto max-w-5xl px-4 pb-8 sm:px-6">
-          <Disclaimer />
-        </footer>
+        {children}
       </body>
     </html>
   );

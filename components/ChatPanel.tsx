@@ -23,7 +23,7 @@ const markdownComponents = {
     <p className="mb-2 last:mb-0" {...props} />
   ),
   strong: ({ node: _node, ...props }: { node?: unknown }) => (
-    <strong className="font-semibold text-ink-900" {...props} />
+    <strong className="font-semibold text-mist" {...props} />
   ),
   em: ({ node: _node, ...props }: { node?: unknown }) => (
     <em {...props} />
@@ -38,18 +38,18 @@ const markdownComponents = {
     <li {...props} />
   ),
   h1: ({ node: _node, ...props }: { node?: unknown }) => (
-    <h3 className="mb-2 font-display text-base font-bold text-ink-900" {...props} />
+    <h3 className="mb-2 font-display text-base font-bold text-mist" {...props} />
   ),
   h2: ({ node: _node, ...props }: { node?: unknown }) => (
-    <h3 className="mb-2 font-display text-base font-bold text-ink-900" {...props} />
+    <h3 className="mb-2 font-display text-base font-bold text-mist" {...props} />
   ),
   h3: ({ node: _node, ...props }: { node?: unknown }) => (
-    <h3 className="mb-1 font-display text-sm font-bold text-ink-900" {...props} />
+    <h3 className="mb-1 font-display text-sm font-bold text-mist" {...props} />
   ),
   a: ({ node: _node, ...props }: { node?: unknown }) => (
     // eslint-disable-next-line jsx-a11y/anchor-has-content
     <a
-      className="font-medium text-brand-700 underline"
+      className="font-medium text-accent underline"
       target="_blank"
       rel="noreferrer"
       {...props}
@@ -57,18 +57,18 @@ const markdownComponents = {
   ),
   code: ({ node: _node, ...props }: { node?: unknown }) => (
     <code
-      className="rounded bg-ink-200/60 px-1 py-0.5 text-[13px] text-ink-900"
+      className="rounded bg-white/10 px-1 py-0.5 text-[13px] text-mist"
       {...props}
     />
   ),
   blockquote: ({ node: _node, ...props }: { node?: unknown }) => (
     <blockquote
-      className="mb-2 border-l-2 border-ink-300 pl-3 italic last:mb-0"
+      className="mb-2 border-l-2 border-white/20 pl-3 italic last:mb-0"
       {...props}
     />
   ),
   hr: ({ node: _node, ...props }: { node?: unknown }) => (
-    <hr className="my-3 border-ink-200" {...props} />
+    <hr className="my-3 border-white/10" {...props} />
   ),
 };
 
@@ -107,25 +107,21 @@ export default function ChatPanel({ prescription, report }: ChatPanelProps) {
         },
       ]);
     } catch (e) {
-      setError(
-        e instanceof ApiError
-          ? e.message
-          : "The chat request failed. Please try again.",
-      );
+      setError("চ্যাট হয়নি। আবার চেষ্টা করুন।");
     } finally {
       setSending(false);
     }
   };
 
   return (
-    <section className="rounded-2xl border border-ink-100 bg-white p-5 shadow-soft sm:p-6">
-      <h2 className="font-display text-base font-bold text-ink-900">
-        Ask about this scan
+    <section className="rounded-2xl border border-white/10 bg-white/[0.04] p-5 sm:p-6">
+      <h2 className="font-display text-base font-bold text-mist">
+        এই স্ক্যান নিয়ে জিজ্ঞেস করুন
       </h2>
       {!enabled ? (
-        <p className="mt-2 text-sm text-ink-500">
-          Scan a prescription first — the chat answers questions about your
-          scan&apos;s findings.
+        <p className="mt-2 text-sm text-fog">
+          আগে প্রেসক্রিপশন স্ক্যান করুন — চ্যাট আপনার স্ক্যানের ফলাফল
+          নিয়ে উত্তর দেবে।
         </p>
       ) : (
         <>
@@ -140,15 +136,15 @@ export default function ChatPanel({ prescription, report }: ChatPanelProps) {
                   className={`rounded-2xl px-4 py-3 text-sm ${
                     m.role === "user"
                       ? "ml-8 bg-brand-600 text-white"
-                      : "mr-8 bg-ink-100 text-ink-800"
+                      : "mr-8 bg-white/5 text-mist"
                   }`}
                 >
                   <p
                     className={`mb-1 text-xs font-semibold ${
-                      m.role === "user" ? "text-brand-100" : "text-ink-400"
+                      m.role === "user" ? "text-brand-100" : "text-fog"
                     }`}
                   >
-                    {m.role === "user" ? "You" : "RxSentinel"}
+                    {m.role === "user" ? "আপনি" : "RxSentinel"}
                   </p>
                   {m.role === "assistant" ? (
                     <div className="leading-relaxed">
@@ -162,12 +158,12 @@ export default function ChatPanel({ prescription, report }: ChatPanelProps) {
                   {m.role === "assistant" &&
                     m.sources &&
                     m.sources.length > 0 && (
-                      <div className="mt-3 border-t border-ink-200/70 pt-2 text-xs text-ink-400">
-                        <p className="font-medium">Sources:</p>
+                      <div className="mt-3 border-t border-white/10 pt-2 text-xs text-fog">
+                        <p className="font-medium">সূত্র:</p>
                         <ul className="list-disc space-y-1 pl-5">
                           {m.sources.map((s, j) => (
                             <li key={`${s.id}-${j}`} className="break-words">
-                              <span className="font-medium text-ink-500">
+                              <span className="font-medium text-mist">
                                 {s.source}:
                               </span>{" "}
                               {s.text}
@@ -179,12 +175,12 @@ export default function ChatPanel({ prescription, report }: ChatPanelProps) {
                 </motion.div>
               ))}
               {sending && (
-                <p className="text-sm italic text-ink-400">Thinking…</p>
+                <p className="text-sm italic text-fog">ভাবছি…</p>
               )}
             </div>
           )}
           {error && (
-            <p className="mt-3 rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700 ring-1 ring-red-100">
+            <p className="mt-3 rounded-xl bg-red-500/10 px-3 py-2 text-sm text-red-300 ring-1 ring-red-500/30">
               {error}
             </p>
           )}
@@ -196,17 +192,17 @@ export default function ChatPanel({ prescription, report }: ChatPanelProps) {
               onKeyDown={(e) => {
                 if (e.key === "Enter") ask();
               }}
-              placeholder="Ask about a finding, a dose, or a medicine…"
-              aria-label="Ask about this scan"
-              className="min-h-12 flex-1 rounded-xl border border-ink-200 bg-ink-50/60 px-4 text-sm text-ink-900 placeholder:text-ink-400 focus:border-brand-600 focus:bg-white focus:outline-none"
+              placeholder="এই রিপোর্ট নিয়ে জিজ্ঞেস করুন…"
+              aria-label="এই স্ক্যান নিয়ে জিজ্ঞেস করুন"
+              className="min-h-12 flex-1 rounded-xl border border-white/10 bg-white/5 px-4 text-sm text-mist placeholder:text-fog focus:border-accent focus:bg-white/10 focus:outline-none"
             />
             <button
               type="button"
               onClick={ask}
               disabled={sending || !input.trim()}
-              className="min-h-12 rounded-xl bg-brand-600 px-5 text-sm font-semibold text-white transition hover:bg-brand-700 disabled:cursor-not-allowed disabled:bg-ink-200"
+              className="min-h-12 rounded-xl bg-accent px-5 text-sm font-semibold text-[#04211c] transition hover:bg-accent/90 disabled:cursor-not-allowed disabled:bg-white/10 disabled:text-fog"
             >
-              Send
+              পাঠান
             </button>
           </div>
         </>

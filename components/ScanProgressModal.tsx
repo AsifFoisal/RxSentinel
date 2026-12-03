@@ -3,11 +3,13 @@
 import { useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 
-const STEPS = ["Reading image", "Checking interactions", "Done"];
+const STEPS = ["ছবি পড়া হচ্ছে", "মিথস্ক্রিয়া যাচাই করা হচ্ছে", "শেষ"];
 
 interface ScanProgressModalProps {
   open: boolean;
   step: number;
+  /** Line under the title — e.g. how many images a batch is reading. */
+  detail?: string;
 }
 
 /**
@@ -20,6 +22,7 @@ interface ScanProgressModalProps {
 export default function ScanProgressModal({
   open,
   step,
+  detail,
 }: ScanProgressModalProps) {
   // Lock body scroll while the modal is open so the page behind it
   // cannot be scrolled on phones.
@@ -43,20 +46,20 @@ export default function ScanProgressModal({
           className="fixed inset-0 z-50 flex items-center justify-center bg-ink-950/60 p-4 backdrop-blur-sm"
           role="dialog"
           aria-modal="true"
-          aria-label="Scan in progress"
+          aria-label="স্ক্যান চলছে"
         >
           <motion.div
             initial={{ opacity: 0, y: 24, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 12, scale: 0.98 }}
             transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-            className="w-full max-w-md rounded-2xl border border-ink-100 bg-white p-6 shadow-lift"
+            className="w-full max-w-md rounded-2xl border border-white/10 bg-[#0b1220] p-6 shadow-lift"
             aria-live="polite"
           >
             <div className="flex items-center gap-4">
               <motion.span
                 aria-hidden="true"
-                className="block h-10 w-10 shrink-0 rounded-full border-[3px] border-brand-100 border-t-brand-600"
+                className="block h-10 w-10 shrink-0 rounded-full border-[3px] border-white/10 border-t-accent"
                 animate={{ rotate: 360 }}
                 transition={{
                   repeat: Infinity,
@@ -65,22 +68,22 @@ export default function ScanProgressModal({
                 }}
               />
               <div>
-                <h2 className="font-display text-lg font-bold text-ink-900">
-                  Scanning your prescription
+                <h2 className="font-display text-lg font-bold text-mist">
+                  প্রেসক্রিপশন স্ক্যান হচ্ছে
                 </h2>
-                <p className="text-sm text-ink-500">
-                  Reading the image and running the safety check.
+                <p className="text-sm text-fog">
+                  {detail ?? "ছবি পড়ে নিরাপত্তা যাচাই করা হচ্ছে।"}
                 </p>
               </div>
             </div>
 
             {/* Animated progress bar — fills as the steps advance. */}
             <div
-              className="mt-5 h-2 overflow-hidden rounded-full bg-ink-100"
+              className="mt-5 h-2 overflow-hidden rounded-full bg-white/10"
               aria-hidden="true"
             >
               <motion.div
-                className="h-full rounded-full bg-brand-600"
+                className="h-full rounded-full bg-accent"
                 initial={false}
                 animate={{
                   width: `${((Math.min(step, STEPS.length - 1) + 1) / STEPS.length) * 100}%`,
@@ -97,8 +100,8 @@ export default function ScanProgressModal({
                       i < step
                         ? "bg-brand-600 text-white"
                         : i === step
-                          ? "bg-brand-100 text-brand-700"
-                          : "bg-ink-100 text-ink-400"
+                          ? "bg-accent/15 text-accent"
+                          : "bg-white/10 text-fog"
                     }`}
                   >
                     {i < step ? "✓" : i + 1}
@@ -106,8 +109,8 @@ export default function ScanProgressModal({
                   <span
                     className={
                       i === step
-                        ? "font-semibold text-ink-900"
-                        : "text-ink-500"
+                        ? "font-semibold text-mist"
+                        : "text-fog"
                     }
                   >
                     {label}

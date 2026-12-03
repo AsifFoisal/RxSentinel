@@ -1,0 +1,193 @@
+/* RxSentinel landing — port of Asif's index.html design.
+   Every rule is scoped under .landing (except the two html rules):
+   the file's bare `section` / `header` / `main` / `footer` selectors
+   would leak into /scan (ScanForm uses <motion.section>, the app
+   shell has <header>/<main>), and its bare `.grid` class would
+   collide with Tailwind's `grid` utility used by /reconcile
+   (unlayered CSS beats Tailwind's layered utilities). Everything
+   renders inside the .landing wrapper, so the landing looks exactly
+   as designed. */
+.landing{
+  --bg:#070b14; --ink:#e9f0ff; --muted:#94a5c4;
+  --acc:#2dd4bf; --card:rgba(255,255,255,.04); --line:rgba(255,255,255,.09);
+  --en: var(--font-space-grotesk), "Space Grotesk", sans-serif;
+  --bn: var(--font-hind-siliguri), "Hind Siliguri", sans-serif;
+  background:var(--bg); color:var(--ink); font-family:var(--bn);
+  overflow-x:hidden; line-height:1.6; min-height:100vh;
+}
+/* ambient background glows */
+.landing::before{
+  content:""; position:fixed; inset:0; z-index:0; pointer-events:none;
+  background:
+    radial-gradient(600px 400px at 85% 15%, rgba(45,212,191,.10), transparent 60%),
+    radial-gradient(700px 500px at 10% 85%, rgba(167,139,250,.08), transparent 60%);
+}
+.landing ::selection{background:rgba(45,212,191,.35)}
+
+html{scroll-behavior:smooth}
+
+/* ---------- fixed layers ---------- */
+#bg{position:fixed; inset:0; z-index:1; pointer-events:none}
+#progress{
+  position:fixed; top:0; left:0; height:3px; width:100%; z-index:50;
+  background:linear-gradient(90deg,#2dd4bf,#38bdf8,#a78bfa,#fb7185);
+  transform-origin:left; transform:scaleX(0);
+}
+.landing-header{
+  position:fixed; top:0; left:0; right:0; z-index:40;
+  display:flex; align-items:center; justify-content:space-between;
+  padding:18px 5vw; transition:.35s;
+}
+.landing-header.scrolled{
+  padding:10px 5vw; background:rgba(7,11,20,.72);
+  backdrop-filter:blur(14px); border-bottom:1px solid var(--line);
+}
+.landing-header .nav-row{display:flex; align-items:center; gap:18px}
+.landing-header .landing-nav-link{
+  color:var(--muted); font-size:.9rem; font-weight:500;
+  text-decoration:none; transition:.25s;
+}
+.landing-header .landing-nav-link:hover{color:var(--ink)}
+.landing .logo{font-family:var(--en); font-weight:700; font-size:1.15rem; letter-spacing:.3px}
+.landing .logo em{color:#2dd4bf; font-style:normal}
+.landing .btn{
+  display:inline-block; padding:12px 22px; border-radius:999px; cursor:pointer;
+  font-family:var(--bn); font-weight:600; font-size:.95rem; text-decoration:none;
+  border:1px solid var(--line); color:var(--ink); background:transparent; transition:.25s;
+}
+.landing .btn.solid{background:linear-gradient(135deg,#14b8a6,#0ea5e9); border:none; color:#04121a}
+.landing .btn:hover{transform:translateY(-2px); box-shadow:0 10px 30px rgba(20,184,166,.25)}
+.landing-header .btn{padding:9px 18px; font-size:.85rem}
+
+/* side dots */
+#dots{
+  position:fixed; right:22px; top:50%; transform:translateY(-50%);
+  z-index:40; display:flex; flex-direction:column; gap:14px;
+}
+#dots button{
+  width:10px; height:10px; border-radius:50%; cursor:pointer;
+  border:1px solid rgba(255,255,255,.35); background:transparent; transition:.3s; padding:0;
+}
+#dots button.on{background:#2dd4bf; border-color:#2dd4bf; transform:scale(1.45); box-shadow:0 0 12px #2dd4bf}
+
+/* ---------- sections ---------- */
+.landing-main{position:relative; z-index:2}
+.landing section.scene{
+  min-height:100vh; display:flex; align-items:center; position:relative;
+  padding:110px 6vw 70px;
+}
+.landing .inner{width:100%; max-width:1200px; margin:0 auto; display:flex}
+.landing section.scene.right .inner{justify-content:flex-end}
+.landing section.scene.center .inner{justify-content:center; text-align:center}
+.landing .copy{max-width:580px; position:relative}
+
+.landing .ghost{
+  position:absolute; top:-90px; left:-14px; z-index:-1;
+  font-family:var(--en); font-weight:700; font-size:clamp(6rem,14vw,11rem);
+  color:rgba(255,255,255,.035); line-height:1; user-select:none;
+}
+.landing section.scene.right .ghost{left:auto; right:-14px}
+
+.landing .tag{
+  display:inline-flex; align-items:center; gap:8px; padding:7px 16px;
+  border-radius:999px; border:1px solid color-mix(in srgb, var(--acc) 45%, transparent);
+  background:color-mix(in srgb, var(--acc) 10%, transparent);
+  color:var(--acc); font-size:.85rem; font-weight:600; margin-bottom:20px;
+}
+.landing .tag .pulse{width:7px;height:7px;border-radius:50%;background:var(--acc);animation:pulse 1.8s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+
+.landing h1{font-size:clamp(2.4rem,5.4vw,4rem); font-weight:700; line-height:1.18; margin-bottom:18px}
+.landing h2{font-size:clamp(1.9rem,3.8vw,2.8rem); font-weight:700; line-height:1.25; margin-bottom:16px}
+.landing h1 .hl, .landing h2 .hl{color:var(--acc)}
+.landing .sub{color:var(--muted); font-size:1.06rem; max-width:520px; margin-bottom:28px}
+.landing section.scene.center .sub{margin-inline:auto}
+.landing .en{font-family:var(--en)}
+
+.landing .cta-row{display:flex; gap:14px; flex-wrap:wrap}
+.landing section.scene.center .cta-row{justify-content:center}
+
+/* feature cards */
+.landing .grid{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:8px}
+.landing .card{
+  background:var(--card); border:1px solid var(--line); border-radius:16px;
+  padding:18px; transition:.3s;
+}
+.landing .card:hover{border-color:color-mix(in srgb, var(--acc) 50%, transparent); transform:translateY(-4px)}
+.landing .card .ico{font-size:1.5rem}
+.landing .card h3{font-size:1.02rem; margin:8px 0 4px}
+.landing .card p{font-size:.86rem; color:var(--muted); line-height:1.5}
+
+/* scan mock */
+.landing .scanbox{
+  margin-top:22px; border:1px solid var(--line); border-radius:16px;
+  background:var(--card); padding:18px; position:relative; overflow:hidden; max-width:440px;
+}
+.landing .scanbox .rx{font-family:var(--en); color:var(--muted); font-size:.9rem; line-height:1.9}
+.landing .scanbox .rx b{color:var(--ink)}
+.landing .laser{
+  position:absolute; left:0; right:0; height:2px; top:0;
+  background:linear-gradient(90deg,transparent,#38bdf8,transparent);
+  box-shadow:0 0 18px #38bdf8; animation:laser 2.6s ease-in-out infinite;
+}
+@keyframes laser{0%,100%{top:8%}50%{top:88%}}
+.landing .badge-ocr{
+  display:inline-block; margin-top:10px; font-size:.75rem; padding:4px 12px;
+  border-radius:999px; background:rgba(56,189,248,.12); color:#38bdf8; border:1px solid rgba(56,189,248,.35);
+}
+
+/* reconciliation chips */
+.landing .chips{display:flex; flex-wrap:wrap; gap:10px; margin-top:6px}
+.landing .chip{
+  padding:9px 16px; border-radius:999px; font-size:.9rem; font-weight:600;
+  border:1px solid var(--line); background:var(--card);
+}
+.landing .chip.ok{color:#34d399; border-color:rgba(52,211,153,.4)}
+.landing .chip.warn{color:#fbbf24; border-color:rgba(251,191,36,.4)}
+.landing .chip.bad{color:#fb7185; border-color:rgba(251,113,133,.4)}
+
+/* bangla result mock */
+.landing .result{
+  margin-top:22px; max-width:460px; border-radius:18px; padding:22px;
+  background:linear-gradient(160deg, rgba(251,113,133,.10), rgba(255,255,255,.03));
+  border:1px solid rgba(251,113,133,.35);
+}
+.landing .result h3{font-size:1.25rem; margin-bottom:8px}
+.landing .result p{color:var(--muted); font-size:.95rem; margin-bottom:14px}
+.landing .result .more{
+  font-size:.85rem; color:#fb7185; font-weight:600; cursor:pointer;
+  border:1px solid rgba(251,113,133,.4); padding:7px 16px; border-radius:999px; background:transparent;
+}
+
+/* stats */
+.landing .stats{display:flex; gap:38px; flex-wrap:wrap; margin-top:34px}
+.landing section.scene.center .stats{justify-content:center}
+.landing .stat b{display:block; font-family:var(--en); font-size:1.7rem; color:#2dd4bf}
+.landing .stat span{font-size:.85rem; color:var(--muted)}
+.landing-footer{margin-top:60px; color:var(--muted); font-size:.85rem}
+
+.landing .scroll-hint{
+  position:absolute; bottom:26px; left:50%; transform:translateX(-50%);
+  color:var(--muted); font-size:.8rem; text-align:center; animation:bob 2s infinite;
+}
+@keyframes bob{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,8px)}}
+
+/* reveal on scroll */
+.landing .reveal{opacity:0; transform:translateY(30px); transition:opacity .8s cubic-bezier(.2,.7,.2,1), transform .8s cubic-bezier(.2,.7,.2,1)}
+.landing .reveal.in{opacity:1; transform:none}
+.landing .d1{transition-delay:.1s}.landing .d2{transition-delay:.2s}.landing .d3{transition-delay:.3s}.landing .d4{transition-delay:.4s}
+
+.landing.no3d #bg{display:none}
+
+@media (max-width:820px){
+  #dots{right:10px}
+  .landing section.scene{padding:150px 7vw 60px}
+  .landing .grid{grid-template-columns:1fr}
+  .landing .ghost{font-size:5.5rem; top:-60px}
+  .landing-header .btn{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .landing .laser, .landing .scroll-hint, .landing .tag .pulse{animation:none}
+  .landing .reveal{transition:none; opacity:1; transform:none}
+  html{scroll-behavior:auto}
+}

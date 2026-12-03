@@ -9,6 +9,7 @@ import {
   type RequestStatus,
 } from "@/lib/api";
 import AdminTable from "@/components/AdminTable";
+import { REQUEST_STATUS_BN } from "@/lib/bangla";
 
 const PASSWORD_KEY = "rxsentinel-admin-password";
 const TABS: RequestStatus[] = ["pending", "approved", "rejected"];
@@ -33,12 +34,12 @@ export default function AdminPage() {
         if (e instanceof ApiError && e.status === 401) {
           setPassword(null);
           sessionStorage.removeItem(PASSWORD_KEY);
-          setGateError("Wrong password.");
+          setGateError("ভুল পাসওয়ার্ড।");
         } else {
           setError(
             e instanceof ApiError
               ? e.message
-              : "Could not load the requests. Please try again.",
+              : "অনুরোধ লোড হয়নি। আবার চেষ্টা করুন।",
           );
         }
       } finally {
@@ -60,7 +61,7 @@ export default function AdminPage() {
 
   const signIn = async () => {
     if (!passwordInput.trim()) {
-      setGateError("Enter the admin password.");
+      setGateError("অ্যাডমিন পাসওয়ার্ড দিন।");
       return;
     }
     setGateBusy(true);
@@ -73,12 +74,12 @@ export default function AdminPage() {
       setPasswordInput("");
     } catch (e) {
       if (e instanceof ApiError && e.status === 401) {
-        setGateError("Wrong password.");
+        setGateError("ভুল পাসওয়ার্ড।");
       } else {
         setGateError(
           e instanceof ApiError
             ? e.message
-            : "Could not reach the backend. Please try again.",
+            : "ব্যাকএন্ডের সাথে যোগাযোগ হয়নি। আবার চেষ্টা করুন।",
         );
       }
     } finally {
@@ -101,18 +102,18 @@ export default function AdminPage() {
         className="mx-auto max-w-md space-y-4 pt-4 text-center"
       >
         <h1 className="font-display text-2xl font-bold tracking-tight text-ink-900 sm:text-3xl">
-          Admin — medicine review
+          অ্যাডমিন — ওষুধ যাচাই
         </h1>
         <p className="text-sm text-ink-500">
-          Enter the admin password to review medicines found by web search
-          that are not yet in the database.
+          স্ক্যানের সময় ওয়েব থেকে পাওয়া ওষুধগুলো দেখতে অ্যাডমিন
+          পাসওয়ার্ড দিন — যেগুলো এখনো ডাটাবেজে নেই।
         </p>
         <div className="rounded-2xl border border-ink-100 bg-white p-5 text-left shadow-soft sm:p-6">
           <label
             htmlFor="admin-password"
             className="text-sm font-medium text-ink-700"
           >
-            Admin password
+            অ্যাডমিন পাসওয়ার্ড
           </label>
           <input
             id="admin-password"
@@ -135,7 +136,7 @@ export default function AdminPage() {
             disabled={gateBusy}
             className="mt-4 min-h-12 w-full rounded-xl bg-brand-600 px-4 text-sm font-semibold text-white transition hover:bg-brand-700 disabled:bg-ink-200"
           >
-            {gateBusy ? "Checking…" : "Sign in"}
+            {gateBusy ? "যাচাই হচ্ছে…" : "সাইন ইন"}
           </button>
         </div>
       </motion.div>
@@ -152,12 +153,12 @@ export default function AdminPage() {
       <div className="flex items-start justify-between gap-4">
         <div>
           <h1 className="font-display text-2xl font-bold tracking-tight text-ink-900 sm:text-3xl">
-            Medicine review queue
+            ওষুধ যাচাইয়ের তালিকা
           </h1>
           <p className="mt-1 text-sm text-ink-500">
-            Medicines found by web search during scans, waiting for review.
-            Approving adds the medicine to the database; rejecting keeps it
-            out, with a reason.
+            স্ক্যানের সময় ওয়েব থেকে পাওয়া ওষুধ, যাচাইয়ের অপেক্ষায়।
+            অনুমোদন করলে ওষুধটি ডাটাবেজে যোগ হবে; বাতিল করলে কারণসহ
+            বাদ যাবে।
           </p>
         </div>
         <button
@@ -165,14 +166,14 @@ export default function AdminPage() {
           onClick={signOut}
           className="min-h-11 shrink-0 rounded-full border border-ink-200 bg-white px-4 text-sm font-medium text-ink-700 transition hover:bg-ink-100"
         >
-          Sign out
+          সাইন আউট
         </button>
       </div>
 
       <div
         className="flex gap-2 overflow-x-auto"
         role="tablist"
-        aria-label="Request status"
+        aria-label="অনুরোধের অবস্থা"
       >
         {TABS.map((t) => (
           <button
@@ -181,18 +182,18 @@ export default function AdminPage() {
             role="tab"
             aria-selected={tab === t}
             onClick={() => setTab(t)}
-            className={`min-h-11 shrink-0 rounded-full px-5 text-sm font-medium capitalize transition ${
+            className={`min-h-11 shrink-0 rounded-full px-5 text-sm font-medium transition ${
               tab === t
                 ? "bg-ink-900 text-white shadow-soft"
                 : "bg-white text-ink-600 ring-1 ring-ink-200 hover:bg-ink-100"
             }`}
           >
-            {t}
+            {REQUEST_STATUS_BN[t] ?? t}
           </button>
         ))}
       </div>
 
-      {loading && <p className="text-sm text-ink-400">Loading…</p>}
+      {loading && <p className="text-sm text-ink-400">লোড হচ্ছে…</p>}
       {error && (
         <p
           role="alert"

@@ -3,33 +3,33 @@
 import { motion } from "framer-motion";
 import type { Prescription, SafetyReport } from "@/lib/api";
 import FindingsAccordion from "./FindingsAccordion";
-import { DISCLAIMER } from "@/lib/api";
+import {
+  autoDetectedLabel,
+  confirmationReason,
+  coverageFootnote,
+  DISCLAIMER_BN,
+  doseSummaryLine,
+  riskLabel,
+} from "@/lib/bangla";
 
 const RISK_STYLES: Record<string, { badge: string; hero: string }> = {
   Low: {
-    badge: "bg-emerald-100 text-emerald-800 ring-emerald-200",
-    hero: "from-emerald-50 to-white",
+    badge: "bg-emerald-500/15 text-emerald-300 ring-emerald-500/30",
+    hero: "from-emerald-500/15 to-transparent",
   },
   Warning: {
-    badge: "bg-amber-100 text-amber-800 ring-amber-200",
-    hero: "from-amber-50 to-white",
+    badge: "bg-amber-500/15 text-amber-300 ring-amber-500/30",
+    hero: "from-amber-500/15 to-transparent",
   },
   Unknown: {
-    badge: "bg-slate-200 text-slate-700 ring-slate-300",
-    hero: "from-slate-100 to-white",
+    badge: "bg-slate-500/15 text-slate-300 ring-slate-500/30",
+    hero: "from-slate-500/15 to-transparent",
   },
   High: {
-    badge: "bg-red-100 text-red-800 ring-red-200",
-    hero: "from-red-50 to-white",
+    badge: "bg-red-500/15 text-red-300 ring-red-500/30",
+    hero: "from-red-500/15 to-transparent",
   },
 };
-
-/** What the auto mode decided, from the intake's `source` field. */
-function autoDetectedLabel(source?: string): string | null {
-  if (source === "paddle") return "Auto-detected: printed text";
-  if (source === "llm") return "Auto-detected: handwriting";
-  return null;
-}
 
 function strengthOf(med: Prescription["medicines"][number]): string {
   if (med.strength_parts && med.strength_parts.length > 0)
@@ -41,18 +41,13 @@ function strengthOf(med: Prescription["medicines"][number]): string {
 export default function ResultsView({
   prescription,
   report,
-  downloading,
-  onDownloadPdf,
+  onPrintReport,
 }: {
   prescription: Prescription;
   report: SafetyReport | null;
-  downloading: boolean;
-  onDownloadPdf: () => void;
+  onPrintReport: () => void;
 }) {
-  const doseFindings = (report?.findings ?? []).filter((f) =>
-    f.code.startsWith("dose_"),
-  );
-  const coverage = report?.coverage;
+  const coverage = coverageFootnote(report);
   const riskStyle = report
     ? (RISK_STYLES[report.risk_level] ?? RISK_STYLES.Unknown)
     : RISK_STYLES.Unknown;
@@ -65,7 +60,7 @@ export default function ResultsView({
         initial={{ opacity: 0, scale: 0.98 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-        className={`rounded-2xl border border-ink-100 bg-gradient-to-b ${riskStyle.hero} p-5 shadow-soft sm:p-6`}
+        className={`rounded-2xl border border-white/10 bg-white/[0.04] bg-gradient-to-b ${riskStyle.hero} p-5 sm:p-6`}
       >
         <div className="flex flex-wrap items-center gap-3">
           {report ? (
@@ -77,44 +72,44 @@ export default function ResultsView({
                 transition={{ type: "spring", stiffness: 300, damping: 20 }}
                 className={`rounded-full px-4 py-2 font-display text-base font-bold ring-1 ${riskStyle.badge}`}
               >
-                Risk: {report.risk_level}
+                ঝুঁকি: {riskLabel(report.risk_level)}
               </motion.span>
               {autoLabel && (
-                <span className="rounded-full bg-white px-3 py-1.5 text-xs font-medium text-ink-600 ring-1 ring-ink-200">
+                <span className="rounded-full bg-white/10 px-3 py-1.5 text-xs font-medium text-fog ring-1 ring-white/10">
                   {autoLabel}
                 </span>
               )}
-              <p className="w-full text-sm text-ink-600 sm:w-auto">
-                {report.medicines_resolved} of {report.medicines_checked}{" "}
-                medicine(s) identified
+              <p className="w-full text-sm text-fog sm:w-auto">
+                {report.medicines_checked}টির মধ্যে{" "}
+                {report.medicines_resolved}টি ওষুধ চেনা গেছে
                 {report.risk_level === "Low" &&
-                  " — no issues were flagged in this check."}
+                  " — এই যাচাইয়ে কোনো সমস্যা পাওয়া যায়নি।"}
               </p>
             </>
           ) : (
-            <p className="text-sm text-ink-600">
-              No medicines were confirmed, so no safety check was run.
+            <p className="text-sm text-fog">
+              কোনো ওষুধ নিশ্চিত হয়নি, তাই নিরাপত্তা যাচাই হয়নি।
             </p>
           )}
           <button
             type="button"
-            onClick={onDownloadPdf}
-            disabled={!report || downloading}
-            className="ml-auto hidden min-h-11 rounded-xl bg-ink-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-ink-800 disabled:cursor-not-allowed disabled:bg-ink-200 md:block"
+            onClick={onPrintReport}
+            disabled={!report}
+            className="ml-auto hidden min-h-11 rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-[#04211c] transition hover:bg-accent/90 disabled:cursor-not-allowed disabled:bg-white/10 disabled:text-fog md:block"
           >
-            {downloading ? "Preparing PDF…" : "Download PDF"}
+            PDF ডাউনলোড
           </button>
         </div>
       </motion.div>
 
       {/* Medicine cards */}
       <div>
-        <h2 className="mb-3 font-display text-lg font-bold text-ink-900">
-          Medicines
+        <h2 className="mb-3 font-display text-lg font-bold text-mist">
+          ওষুধ
         </h2>
         {prescription.medicines.length === 0 ? (
-          <p className="rounded-2xl border border-ink-100 bg-white px-5 py-4 text-sm text-ink-500 shadow-soft">
-            No medicines were confirmed from this image.
+          <p className="rounded-2xl border border-white/10 bg-white/[0.04] px-5 py-4 text-sm text-fog">
+            এই ছবি থেকে কোনো ওষুধ নিশ্চিত হয়নি।
           </p>
         ) : (
           <div className="grid gap-3 sm:grid-cols-2">
@@ -128,33 +123,33 @@ export default function ResultsView({
                   delay: i * 0.06,
                   ease: [0.22, 1, 0.36, 1],
                 }}
-                className="rounded-2xl border border-ink-100 bg-white p-4 shadow-soft sm:p-5"
+                className="rounded-2xl border border-white/10 bg-white/[0.04] p-4 sm:p-5"
               >
-                <h3 className="font-display text-base font-bold text-ink-900">
-                  {med.brand ?? med.generic ?? "Unknown medicine"}
+                <h3 className="font-display text-base font-bold text-mist">
+                  {med.brand ?? med.generic ?? "অজানা ওষুধ"}
                 </h3>
-                <p className="mt-0.5 text-sm text-ink-500">
+                <p className="mt-0.5 text-sm text-fog">
                   {med.generic ??
                     (med.ingredients ? med.ingredients.join(" + ") : "—")}
                 </p>
                 <dl className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm">
                   <div>
-                    <dt className="text-xs text-ink-400">Doses / day</dt>
-                    <dd className="font-medium text-ink-800">
+                    <dt className="text-xs text-fog">দিনে মাত্রা</dt>
+                    <dd className="font-medium text-mist">
                       {med.doses_per_day ?? "—"}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-xs text-ink-400">Strength</dt>
-                    <dd className="font-medium text-ink-800">
+                    <dt className="text-xs text-fog">শক্তি</dt>
+                    <dd className="font-medium text-mist">
                       {strengthOf(med)}
                     </dd>
                   </div>
                 </dl>
                 <div className="mt-3">
                   {med.provenance === "web-unverified" ? (
-                    <span className="inline-block rounded-full bg-amber-100 px-2.5 py-1 text-xs font-medium text-amber-800">
-                      Web search — not yet verified in our database
+                    <span className="inline-block rounded-full bg-amber-500/15 px-2.5 py-1 text-xs font-medium text-amber-300">
+                      ওয়েব থেকে পাওয়া — ডাটাবেজে এখনো যাচাই হয়নি
                       {med.source && (
                         <>
                           {" "}
@@ -165,15 +160,15 @@ export default function ResultsView({
                             rel="noreferrer"
                             className="underline"
                           >
-                            source
+                            সূত্র
                           </a>
                           )
                         </>
                       )}
                     </span>
                   ) : (
-                    <span className="inline-block rounded-full bg-ink-100 px-2.5 py-1 text-xs font-medium text-ink-600">
-                      Database
+                    <span className="inline-block rounded-full bg-white/10 px-2.5 py-1 text-xs font-medium text-fog">
+                      ডাটাবেজ
                     </span>
                   )}
                 </div>
@@ -185,23 +180,23 @@ export default function ResultsView({
 
       {/* Needs confirmation */}
       {prescription.needs_confirmation.length > 0 && (
-        <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5 shadow-soft">
-          <h2 className="font-display text-base font-bold text-amber-900">
-            Needs confirmation
+        <div className="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-5">
+          <h2 className="font-display text-base font-bold text-amber-300">
+            নিশ্চিত করা দরকার
           </h2>
-          <p className="mt-1 text-sm text-amber-800">
-            These were read from the image but could not be confirmed — they
-            were not included in the safety check.
+          <p className="mt-1 text-sm text-amber-200/90">
+            ছবি থেকে পড়া গেলেও এগুলো নিশ্চিত হয়নি — নিরাপত্তা যাচাইয়ে
+            ধরা হয়নি।
           </p>
-          <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-amber-900">
+          <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-amber-100">
             {prescription.needs_confirmation.map((item, i) => (
               <li key={`${item.brand ?? item.generic ?? "item"}-${i}`}>
                 <span className="font-medium">
-                  {item.brand ?? item.generic ?? "Unknown medicine"}
+                  {item.brand ?? item.generic ?? "অজানা ওষুধ"}
                 </span>
-                {item.reason ? ` — ${item.reason}` : ""}
+                {item.reason ? ` — ${confirmationReason(item.reason)}` : ""}
                 {item.stated_generic
-                  ? ` (stated generic: ${item.stated_generic})`
+                  ? ` (লেখা জেনেরিক: ${item.stated_generic})`
                   : ""}
               </li>
             ))}
@@ -211,61 +206,32 @@ export default function ResultsView({
 
       {/* Findings */}
       <div>
-        <h2 className="mb-3 font-display text-lg font-bold text-ink-900">
-          Findings
+        <h2 className="mb-3 font-display text-lg font-bold text-mist">
+          ফলাফল
         </h2>
         {report ? (
           <FindingsAccordion findings={report.findings} />
         ) : (
-          <p className="text-sm text-ink-500">
-            No safety check was run for this scan.
+          <p className="text-sm text-fog">
+            এই স্ক্যানের নিরাপত্তা যাচাই হয়নি।
           </p>
         )}
       </div>
 
-      {/* Dose summary */}
-      <div className="rounded-2xl border border-ink-100 bg-white p-5 shadow-soft sm:p-6">
-        <h2 className="font-display text-base font-bold text-ink-900">
-          Dose summary
+      {/* Dose summary — one short line. */}
+      <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-5 sm:p-6">
+        <h2 className="font-display text-base font-bold text-mist">
+          মাত্রার সারসংক্ষেপ
         </h2>
-        {report ? (
-          doseFindings.length > 0 ? (
-            <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-ink-700">
-              {doseFindings.map((f, i) => (
-                <li key={`${f.code}-${i}`}>
-                  <span className="font-medium">{f.severity}:</span> {f.title}{" "}
-                  — {f.detail}
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="mt-2 text-sm text-ink-500">
-              No dose issues were flagged.{" "}
-              {coverage &&
-                `${coverage.ingredients_totalled} of ${coverage.ingredients_with_max} ingredient(s) with a maximum-dose reference were totalled.`}
-            </p>
-          )
-        ) : (
-          <p className="mt-2 text-sm text-ink-500">
-            No dose summary — no safety check was run.
-          </p>
-        )}
+        <p className="mt-2 text-sm text-fog">
+          {doseSummaryLine(report)}
+        </p>
       </div>
 
-      {/* Coverage line */}
-      {coverage && (
-        <p className="text-sm text-ink-500">
-          Coverage: {coverage.pairs_checked} interaction pair(s) checked,{" "}
-          {coverage.pairs_with_data} with data;{" "}
-          {coverage.ingredients_totalled} ingredient(s) totalled for dose
-          checks; {coverage.expiry_checked} expiry date(s) checked
-          {coverage.expiry_unparseable > 0 &&
-            ` (${coverage.expiry_unparseable} unparseable)`}
-          .
-        </p>
-      )}
+      {/* Coverage footnote */}
+      {coverage && <p className="text-xs text-fog">{coverage}</p>}
 
-      <p className="text-xs text-ink-400">{DISCLAIMER}</p>
+      <p className="text-xs text-fog">{DISCLAIMER_BN}</p>
     </section>
   );
 }

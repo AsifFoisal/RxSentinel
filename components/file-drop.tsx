@@ -273,7 +273,7 @@ function FileRow({
     const path = document.createElementNS(svgNS, "path");
     path.setAttribute("d", d);
     path.setAttribute("fill", "none");
-    path.setAttribute("stroke", "#0f1b2d");
+    path.setAttribute("stroke", "#e9f0ff");
     path.setAttribute("stroke-width", "1");
     path.setAttribute("opacity", "0.65");
     svg.appendChild(path);
@@ -438,12 +438,12 @@ function FileRow({
       }}
       className="group relative list-none"
     >
-      <div className="relative isolate overflow-hidden rounded-xl border border-ink-100 bg-ink-50/60">
+      <div className="relative isolate overflow-hidden rounded-xl border border-white/10 bg-white/5">
         {/* Green wash sweeping the row on completion. */}
         {done && !reducedMotion && (
           <motion.div
             aria-hidden
-            className="pointer-events-none absolute inset-0 bg-emerald-200/50"
+            className="pointer-events-none absolute inset-0 bg-emerald-400/20"
             initial={{ x: "-102%" }}
             animate={{ x: "102%" }}
             transition={{ duration: 0.55, ease: "easeInOut" }}
@@ -469,7 +469,7 @@ function FileRow({
           <motion.div
             animate={done && !reducedMotion ? { scale: [1, 1.12, 1] } : { scale: 1 }}
             transition={{ duration: 0.4, ease: "easeOut" }}
-            className="h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-ink-100"
+            className="h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-white/10"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <motion.img
@@ -481,15 +481,15 @@ function FileRow({
           </motion.div>
 
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-medium text-ink-900">
+            <p className="truncate text-sm font-medium text-mist">
               {item.file.name}
             </p>
-            <p className="mt-0.5 text-xs text-ink-500">
+            <p className="mt-0.5 text-xs text-fog">
               {formatSize(item.file.size)}
               {done
-                ? " · Uploaded"
+                ? " · আপলোড হয়েছে"
                 : status === "error"
-                  ? " · Upload failed"
+                  ? " · আপলোড হয়নি"
                   : (
                     <>
                       {" · "}
@@ -509,9 +509,9 @@ function FileRow({
                   transition={{ duration: 0.25 }}
                   className="relative mt-2 h-2"
                 >
-                  <div className="absolute inset-0 rounded-full bg-ink-100" />
+                  <div className="absolute inset-0 rounded-full bg-white/10" />
                   <motion.div
-                    className="absolute inset-y-0 left-0 overflow-hidden rounded-full bg-ink-800"
+                    className="absolute inset-y-0 left-0 overflow-hidden rounded-full bg-accent"
                     style={{ width: fillWidth }}
                   >
                     {!reducedMotion && (
@@ -529,7 +529,7 @@ function FileRow({
                   </motion.div>
                   <motion.div
                     aria-hidden
-                    className="absolute top-1/2 h-4 w-4 rounded-full bg-white shadow ring-1 ring-ink-200"
+                    className="absolute top-1/2 h-4 w-4 rounded-full bg-white shadow ring-1 ring-white/30"
                     style={{ left: fillWidth, x: "-50%", y: "-50%" }}
                   />
                 </motion.div>
@@ -543,9 +543,9 @@ function FileRow({
             type="button"
             onClick={shatter}
             aria-label={
-              done ? `Remove ${item.file.name}` : `Cancel ${item.file.name}`
+              done ? `${item.file.name} সরান` : `${item.file.name} বাতিল করুন`
             }
-            className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition hover:bg-red-50 focus-visible:bg-red-50"
+            className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition hover:bg-red-500/10 focus-visible:bg-red-500/10"
           >
             <AnimatePresence mode="wait" initial={false}>
               {done ? (
@@ -593,7 +593,7 @@ function FileRow({
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0, scale: 0.6 }}
                   transition={{ duration: reducedMotion ? 0 : 0.2 }}
-                  className="flex h-8 w-8 items-center justify-center rounded-full text-ink-400 transition hover:text-ink-700"
+                  className="flex h-8 w-8 items-center justify-center rounded-full text-fog transition hover:text-mist"
                 >
                   <CrossIcon />
                 </motion.span>
@@ -604,8 +604,8 @@ function FileRow({
                 aria-hidden
                 className={`absolute inset-0 flex items-center justify-center rounded-full transition-all duration-200 ${
                   touchBin
-                    ? "text-ink-400 opacity-100 group-hover:text-red-600"
-                    : "text-red-600 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100"
+                    ? "text-fog opacity-100 group-hover:text-red-400"
+                    : "text-red-400 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100"
                 }`}
               >
                 <BinIcon />
@@ -671,14 +671,14 @@ export function FileDrop({
 
   const counterText =
     rows.length === 0
-      ? `Images only · up to ${formatSize(maxSize)}`
-      : `${doneCount} of ${rows.length} done`;
+      ? `শুধু ছবি · সর্বোচ্চ ${formatSize(maxSize)}`
+      : `${rows.length}টির মধ্যে ${doneCount}টি হয়েছে`;
 
   const zoneLine = dragOver
-    ? "Release to upload"
+    ? "আপলোড করতে ছাড়ুন"
     : anyUploading
-      ? `Uploading ${uploadingCount} file${uploadingCount === 1 ? "" : "s"}…`
-      : "Drop images here or browse";
+      ? `${uploadingCount}টি ফাইল আপলোড হচ্ছে…`
+      : "এখানে ছবি ছাড়ুন বা বেছে নিন";
 
   const showError = useCallback(
     (message: string) => {
@@ -717,10 +717,10 @@ export function FileDrop({
       const reasons: string[] = [];
       for (const f of list) {
         if (!isImageFile(f)) {
-          reasons.push(`"${f.name}" is not an image`);
+          reasons.push(`"${f.name}" ছবি নয়`);
         } else if (f.size > maxSize) {
           reasons.push(
-            `"${f.name}" is over the ${formatSize(maxSize)} limit`,
+            `"${f.name}" ${formatSize(maxSize)} সীমার বেশি`,
           );
         } else {
           accepted.push({
@@ -733,7 +733,7 @@ export function FileDrop({
       if (reasons.length > 0) {
         showError(
           reasons.length > 1
-            ? `${reasons[0]} (+${reasons.length - 1} more)`
+            ? `${reasons[0]} (আরও ${reasons.length - 1}টি)`
             : reasons[0],
         );
       }
@@ -835,7 +835,7 @@ export function FileDrop({
       }
     }
     if (!url) {
-      showError("Couldn't read that dragged item — drop an image file instead.");
+      showError("এই জিনিসটি পড়া যায়নি — ছবির ফাইল ছাড়ুন।");
       return;
     }
     try {
@@ -854,7 +854,7 @@ export function FileDrop({
       addFiles([file]);
     } catch {
       showError(
-        "Couldn't download that image — the site may block direct downloads.",
+        "ছবিটি ডাউনলোড করা যায়নি — সাইটটি সরাসরি ডাউনলোড বন্ধ করে রেখেছে হয়তো।",
       );
     }
   };
@@ -888,14 +888,14 @@ export function FileDrop({
   return (
     <div
       ref={cardRef}
-      className={`relative rounded-2xl border border-ink-100 bg-white p-4 shadow-soft sm:p-5 ${className}`}
+      className={`relative rounded-2xl border border-white/10 bg-white/[0.04] p-4 shadow-soft sm:p-5 ${className}`}
     >
       {/* Card header: title + rolling counter. */}
       <div className="flex items-baseline justify-between gap-3">
-        <h3 className="font-display text-base font-semibold text-ink-900">
-          Upload images
+        <h3 className="font-display text-base font-semibold text-mist">
+          ছবি আপলোড করুন
         </h3>
-        <span className="relative block h-5 overflow-hidden text-xs font-medium text-ink-500">
+        <span className="relative block h-5 overflow-hidden text-xs font-medium text-fog">
           <AnimatePresence mode="popLayout" initial={false}>
             <motion.span
               key={counterText}
@@ -936,9 +936,9 @@ export function FileDrop({
           onDrop={handleDrop}
           animate={{ scale: dragOver && !reducedMotion ? 1.015 : 1 }}
           transition={{ type: "spring", stiffness: 300, damping: 25 }}
-          aria-label="Choose prescription or pack images"
+          aria-label="প্রেসক্রিপশন বা প্যাকেটের ছবি বেছে নিন"
           className={`relative block w-full overflow-hidden rounded-2xl p-6 text-center transition-colors sm:p-8 ${
-            dragOver ? "bg-brand-50" : "bg-ink-50/60 hover:bg-brand-50/50"
+            dragOver ? "bg-accent/10" : "bg-white/5 hover:bg-accent/10"
           }`}
         >
           {/* SVG dashed border — dashes march while dragging over. */}
@@ -956,7 +956,7 @@ export function FileDrop({
                 width: "calc(100% - 4px)",
                 height: "calc(100% - 4px)",
               }}
-              stroke={dragOver ? "#0d9488" : "#c3d2de"}
+              stroke={dragOver ? "#2dd4bf" : "rgba(255,255,255,0.25)"}
               strokeDasharray="6 6"
               initial={false}
               animate={
@@ -978,7 +978,7 @@ export function FileDrop({
               <motion.span
                 key={ripple.key}
                 aria-hidden
-                className="pointer-events-none absolute rounded-full bg-brand-500/20"
+                className="pointer-events-none absolute rounded-full bg-accent/20"
                 style={{
                   left: ripple.x - 130,
                   top: ripple.y - 130,
@@ -1012,7 +1012,7 @@ export function FileDrop({
                 className="absolute -inset-1.5 rounded-2xl"
                 style={{
                   background:
-                    "conic-gradient(from 0deg, transparent 0deg, transparent 240deg, #0d9488 360deg)",
+                    "conic-gradient(from 0deg, transparent 0deg, transparent 240deg, #2dd4bf 360deg)",
                   WebkitMask:
                     "radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px))",
                   mask: "radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px))",
@@ -1029,8 +1029,8 @@ export function FileDrop({
               transition={{ type: "spring", stiffness: 350, damping: 22 }}
               className={`flex h-14 w-14 items-center justify-center rounded-2xl transition-colors ${
                 dragOver
-                  ? "bg-brand-600 text-white"
-                  : "bg-brand-100 text-brand-700"
+                  ? "bg-accent text-[#04211c]"
+                  : "bg-accent/15 text-accent"
               }`}
             >
               <motion.div animate={gulpControls}>
@@ -1056,14 +1056,14 @@ export function FileDrop({
                     : { y: -10, opacity: 0, filter: "blur(4px)" }
                 }
                 transition={{ duration: 0.25 }}
-                className="block font-display text-base font-semibold text-ink-900"
+                className="block font-display text-base font-semibold text-mist"
               >
                 {zoneLine}
               </motion.span>
             </AnimatePresence>
           </span>
-          <span className="mt-1 block text-sm text-ink-500">
-            Printed or handwritten — RxSentinel detects it automatically.
+          <span className="mt-1 block text-sm text-fog">
+            ছাপা বা হাতের লেখা — RxSentinel নিজেই চিনে নেবে।
           </span>
         </motion.button>
       </motion.div>
@@ -1078,7 +1078,7 @@ export function FileDrop({
             animate={{ opacity: 1, y: 0 }}
             exit={reducedMotion ? undefined : { opacity: 0 }}
             transition={{ duration: 0.2 }}
-            className="mt-2 text-sm font-medium text-red-600"
+            className="mt-2 text-sm font-medium text-red-300"
           >
             {error}
           </motion.p>

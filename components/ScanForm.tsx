@@ -1,43 +1,42 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { motion } from "framer-motion";
-import type { ScanList } from "@/lib/api";
+import type { ScanList, ReaderMode } from "@/lib/api";
 import { FileDrop, type FileDropHandle } from "@/components/file-drop";
+import CameraCapture from "@/components/CameraCapture";
 
 interface ScanFormProps {
-  file: File | null;
-  onFileChange: (file: File | null) => void;
+  onFileChange: (files: File[]) => void;
   list: ScanList;
   onListChange: (list: ScanList) => void;
   scanning: boolean;
-  onScan: () => void;
+  /** Files just dropped — the batch scan starts automatically. */
+  onScan: (files: File[]) => void;
+  /** A photo just taken with the camera — starts a scan immediately. */
+  onCameraCapture: (file: File) => void;
+  /** Reader mode: "auto" (OCR first, AI fallback) or "llm" (AI only).
+      Flipping it re-scans, so the two can be compared on one image. */
+  reader: ReaderMode;
+  onReaderChange: (next: ReaderMode) => void;
 }
 
 export default function ScanForm({
-  file,
   onFileChange,
   list,
   onListChange,
   scanning,
   onScan,
+  onCameraCapture,
+  reader,
+  onReaderChange,
 }: ScanFormProps) {
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [cameraOpen, setCameraOpen] = useState(false);
   const fileDropRef = useRef<FileDropHandle | null>(null);
 
-  useEffect(() => {
-    if (!file) {
-      setPreviewUrl(null);
-      return;
-    }
-    const url = URL.createObjectURL(file);
-    setPreviewUrl(url);
-    return () => URL.revokeObjectURL(url);
-  }, [file]);
-
   // Simulated uploader: drives the progress callback and resolves in
-  // ~2 s with wobbling speed. The real upload happens when the user
-  // hits Scan, not when the file is dropped.
+  // ~2 s with wobbling speed. The scan starts automatically once a
+  // file is dropped; this only drives the row's progress animation.
   const uploadWithProgress = (_file: File, progress: (p: number) => void) => {
     return new Promise<void>((resolve) => {
       let p = 0;
@@ -61,14 +60,18 @@ export default function ScanForm({
     });
   };
 
-  // First file is the one to scan; the rest stay listed in FileDrop.
+  // Every dropped file is scanned, as one batch — the first file is
+  // no longer the only one. Dropping files starts the scan at once;
+  // there is no Scan button.
   const handleFilesChange = (files: File[]) => {
-    onFileChange(files[0] ?? null);
+    onFileChange(files);
+    if (files.length > 0) onScan(files);
   };
 
-  const chooseDifferent = () => {
+  // A captured photo replaces whatever was dropped: one photo to scan.
+  const handleCameraCapture = (captured: File) => {
     fileDropRef.current?.clear();
-    onFileChange(null);
+    onCameraCapture(captured);
   };
 
   return (
@@ -76,8 +79,48 @@ export default function ScanForm({
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-      className="rounded-2xl border border-ink-100 bg-white p-4 shadow-soft sm:p-6"
+      className="rounded-2xl border border-white/10 bg-white/[0.04] p-4 shadow-soft sm:p-6"
     >
+      {/* Reader mode first: pick it before uploading, so the first
+          scan already uses the chosen reader. */}
+      <div>
+        <span className="text-xs font-semibold uppercase tracking-wide text-fog">
+          পড়ার ধরন
+        </span>
+        <div
+          role="group"
+          aria-label="পড়ার ধরন"
+          className="mt-2 flex rounded-full bg-white/5 p-1"
+        >
+          {(
+            [
+              ["auto", "অটো"],
+              ["llm", "শুধু AI"],
+            ] as [ReaderMode, string][]
+          ).map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={reader === value}
+              disabled={scanning}
+              onClick={() => onReaderChange(value)}
+              className={`min-h-11 flex-1 whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium transition sm:flex-none disabled:cursor-not-allowed disabled:opacity-50 ${
+                reader === value
+                  ? "bg-accent text-[#04211c] shadow-soft"
+                  : "text-fog hover:text-mist"
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <p className="mt-2 text-xs text-fog">
+          {reader === "auto"
+            ? "OCR আগে পড়বে, দরকার হলে AI — ছাপা লেখায় দ্রুত"
+            : "AI সরাসরি সব পড়বে — হাতের লেখায় ভালো, একটু ধীর হতে পারে"}
+        </p>
+      </div>
+
       <FileDrop
         ref={fileDropRef}
         maxSize={10 * 1024 * 1024}
@@ -85,71 +128,66 @@ export default function ScanForm({
         onFilesChange={handleFilesChange}
       />
 
-      {file && previewUrl && (
-        <div className="mt-4 flex flex-col items-center gap-3 rounded-2xl border border-ink-100 bg-ink-50/60 p-4 text-center">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={previewUrl}
-            alt="Selected prescription or pack"
-            className="max-h-48 w-auto rounded-xl border border-ink-100 object-contain shadow-soft"
-          />
-          <p className="text-sm text-ink-800">
-            <span className="font-semibold">{file.name}</span>{" "}
-            <span className="text-ink-400">
-              ({(file.size / 1024).toFixed(0)} KB)
-            </span>
-          </p>
-          <button
-            type="button"
-            onClick={chooseDifferent}
-            className="min-h-11 rounded-full px-4 py-2 text-sm font-medium text-ink-600 ring-1 ring-ink-200 transition hover:bg-ink-100 hover:text-ink-900"
-          >
-            Choose a different photo
-          </button>
-        </div>
-      )}
-
-      <div className="mt-5 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <span className="text-xs font-semibold uppercase tracking-wide text-ink-400">
-            What is this image?
-          </span>
-          <div
-            role="group"
-            aria-label="Image type"
-            className="mt-2 flex rounded-full bg-ink-100 p-1"
-          >
-            {(
-              [
-                ["prescription", "Prescription"],
-                ["dispensed", "Dispensed medicines"],
-              ] as [ScanList, string][]
-            ).map(([value, label]) => (
-              <button
-                key={value}
-                type="button"
-                aria-pressed={list === value}
-                onClick={() => onListChange(value)}
-                className={`min-h-11 flex-1 whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium transition sm:flex-none ${
-                  list === value
-                    ? "bg-white text-ink-900 shadow-soft"
-                    : "text-ink-500 hover:text-ink-900"
-                }`}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <button
-          type="button"
-          disabled={!file || scanning}
-          onClick={onScan}
-          className="min-h-12 w-full rounded-xl bg-brand-600 px-6 text-sm font-semibold text-white shadow-soft transition hover:bg-brand-700 disabled:cursor-not-allowed disabled:bg-ink-200 sm:w-auto"
+      <button
+        type="button"
+        onClick={() => setCameraOpen(true)}
+        disabled={scanning}
+        className="mt-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 text-sm font-semibold text-mist transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-50"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={1.8}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="h-5 w-5"
+          aria-hidden="true"
         >
-          {scanning ? "Scanning…" : "Scan medicines"}
-        </button>
+          <path d="M6.827 6.175A2.31 2.31 0 0 1 5.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 0 0-1.134-.175 2.31 2.31 0 0 1-1.64-1.055l-.822-1.316a2.192 2.192 0 0 0-1.736-1.039 48.774 48.774 0 0 0-5.232 0 2.192 2.192 0 0 0-1.736 1.039l-.821 1.316Z" />
+          <path d="M16.5 12.75a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0Z" />
+        </svg>
+        ছবি তুলুন
+      </button>
+
+      <CameraCapture
+        open={cameraOpen}
+        scanning={scanning}
+        onClose={() => setCameraOpen(false)}
+        onCapture={handleCameraCapture}
+      />
+
+      <div className="mt-5">
+        <span className="text-xs font-semibold uppercase tracking-wide text-fog">
+          এই ছবিটি কীসের?
+        </span>
+        <div
+          role="group"
+          aria-label="ছবির ধরন"
+          className="mt-2 flex rounded-full bg-white/5 p-1"
+        >
+          {(
+            [
+              ["prescription", "প্রেসক্রিপশন"],
+              ["dispensed", "দেওয়া ওষুধ"],
+            ] as [ScanList, string][]
+          ).map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={list === value}
+              disabled={scanning}
+              onClick={() => onListChange(value)}
+              className={`min-h-11 flex-1 whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium transition sm:flex-none disabled:cursor-not-allowed disabled:opacity-50 ${
+                list === value
+                  ? "bg-accent text-[#04211c] shadow-soft"
+                  : "text-fog hover:text-mist"
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
       </div>
     </motion.section>
   );

@@ -7,11 +7,12 @@ import {
   rejectMedicineRequest,
   type MedicineRequest,
 } from "@/lib/api";
+import { formatBnDate, REQUEST_STATUS_BN } from "@/lib/bangla";
 
 function formatDate(value?: string): string {
   if (!value) return "—";
   const d = new Date(value);
-  return Number.isNaN(d.getTime()) ? value : d.toLocaleDateString();
+  return Number.isNaN(d.getTime()) ? value : formatBnDate(d);
 }
 
 function SourceCell({ req }: { req: MedicineRequest }) {
@@ -24,7 +25,7 @@ function SourceCell({ req }: { req: MedicineRequest }) {
           rel="noreferrer"
           className="break-all text-sm text-brand-700 underline"
         >
-          Source page
+          সূত্রের পাতা
         </a>
       ) : (
         <span className="text-sm text-ink-400">—</span>
@@ -36,7 +37,7 @@ function SourceCell({ req }: { req: MedicineRequest }) {
             : "bg-amber-100 text-amber-800"
         }`}
       >
-        {req.source_verified ? "Source verified" : "Source not verified"}
+        {req.source_verified ? "সূত্র যাচাই হয়েছে" : "সূত্র যাচাই হয়নি"}
       </span>
     </div>
   );
@@ -64,13 +65,13 @@ export default function AdminTable({
     setBusyId(req.id);
     try {
       const res = await approveMedicineRequest(password, req.id);
-      setNotice(`Added “${res.brand}” to the database.`);
+      setNotice(`“${res.brand}” ডাটাবেজে যোগ করা হয়েছে।`);
       onChanged();
     } catch (e) {
       setError(
         e instanceof ApiError
           ? e.message
-          : "Approving this request failed. Please try again.",
+          : "অনুমোদন হয়নি। আবার চেষ্টা করুন।",
       );
     } finally {
       setBusyId(null);
@@ -79,7 +80,7 @@ export default function AdminTable({
 
   const reject = async (req: MedicineRequest) => {
     if (!reason.trim()) {
-      setError("Please give a reason for the rejection.");
+      setError("বাতিলের কারণ দিন।");
       return;
     }
     setError(null);
@@ -87,7 +88,7 @@ export default function AdminTable({
     setBusyId(req.id);
     try {
       await rejectMedicineRequest(password, req.id, reason.trim());
-      setNotice(`Rejected “${req.brand}”.`);
+      setNotice(`“${req.brand}” বাতিল করা হয়েছে।`);
       setRejectingId(null);
       setReason("");
       onChanged();
@@ -95,7 +96,7 @@ export default function AdminTable({
       setError(
         e instanceof ApiError
           ? e.message
-          : "Rejecting this request failed. Please try again.",
+          : "বাতিল হয়নি। আবার চেষ্টা করুন।",
       );
     } finally {
       setBusyId(null);
@@ -105,7 +106,7 @@ export default function AdminTable({
   if (requests.length === 0) {
     return (
       <p className="rounded-2xl border border-ink-100 bg-white px-5 py-6 text-sm text-ink-500 shadow-soft">
-        No requests in this tab.
+        এই ট্যাবে কোনো অনুরোধ নেই।
       </p>
     );
   }
@@ -119,7 +120,7 @@ export default function AdminTable({
           onClick={() => approve(req)}
           className="min-h-11 rounded-xl bg-emerald-600 px-4 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:bg-ink-200"
         >
-          Approve
+          অনুমোদন
         </button>
         <button
           type="button"
@@ -129,7 +130,7 @@ export default function AdminTable({
           }
           className="min-h-11 rounded-xl bg-red-600 px-4 text-sm font-semibold text-white transition hover:bg-red-700 disabled:bg-ink-200"
         >
-          Reject
+          বাতিল
         </button>
         {rejectingId === req.id && (
           <div className="flex flex-col gap-2">
@@ -137,8 +138,8 @@ export default function AdminTable({
               type="text"
               value={reason}
               onChange={(e) => setReason(e.target.value)}
-              placeholder="Reason for rejection"
-              aria-label="Reason for rejection"
+              placeholder="বাতিলের কারণ"
+              aria-label="বাতিলের কারণ"
               className="min-h-11 w-full rounded-xl border border-ink-200 px-3 text-sm focus:border-brand-600 focus:outline-none"
             />
             <button
@@ -147,13 +148,15 @@ export default function AdminTable({
               onClick={() => reject(req)}
               className="min-h-11 rounded-xl bg-ink-900 px-4 text-sm font-semibold text-white transition hover:bg-ink-800 disabled:bg-ink-200"
             >
-              Confirm rejection
+              বাতিল নিশ্চিত করুন
             </button>
           </div>
         )}
       </div>
     ) : (
-      <span className="text-xs capitalize text-ink-400">{req.status}</span>
+      <span className="text-xs text-ink-400">
+        {REQUEST_STATUS_BN[req.status] ?? req.status}
+      </span>
     );
 
   return (
@@ -194,7 +197,7 @@ export default function AdminTable({
               </p>
             )}
             <p className="mt-1 text-sm text-ink-500">
-              Strengths:{" "}
+              শক্তি:{" "}
               {req.strength_parts.length > 0
                 ? req.strength_parts.join(" + ")
                 : "—"}
@@ -203,7 +206,7 @@ export default function AdminTable({
               <SourceCell req={req} />
             </div>
             <p className="mt-2 text-xs text-ink-400">
-              Scans: {req.scan_count} · {formatDate(req.first_seen)} →{" "}
+              স্ক্যান: {req.scan_count} · {formatDate(req.first_seen)} →{" "}
               {formatDate(req.last_seen)}
             </p>
             <div className="mt-3">{actions(req)}</div>
@@ -216,13 +219,13 @@ export default function AdminTable({
         <table className="w-full text-left text-sm">
           <thead className="bg-ink-50 text-xs uppercase tracking-wide text-ink-400">
             <tr>
-              <th className="px-4 py-3">Brand</th>
-              <th className="px-4 py-3">Composition</th>
-              <th className="px-4 py-3">Strengths</th>
-              <th className="px-4 py-3">Source</th>
-              <th className="px-4 py-3">Scans</th>
-              <th className="px-4 py-3">First / last seen</th>
-              <th className="px-4 py-3">Actions</th>
+              <th className="px-4 py-3">ব্র্যান্ড</th>
+              <th className="px-4 py-3">উপাদান</th>
+              <th className="px-4 py-3">শক্তি</th>
+              <th className="px-4 py-3">সূত্র</th>
+              <th className="px-4 py-3">স্ক্যান</th>
+              <th className="px-4 py-3">প্রথম / শেষ দেখা</th>
+              <th className="px-4 py-3">করণীয়</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-ink-100">
