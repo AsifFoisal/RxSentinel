@@ -28,6 +28,7 @@ const DOT_LABELS = [
   "Section 4",
   "Section 5",
   "Section 6",
+  "Section 7",
 ];
 
 type CapsuleController = {
@@ -1465,7 +1466,65 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* 5 · CTA */}
+        {/* 5 · NEW FEATURES */}
+        <section
+          data-scene
+          className="scene"
+          style={{ "--acc": "#38bdf8" } as CSSProperties}
+        >
+          <div className="inner">
+            <div className="copy" style={{ maxWidth: 700 }}>
+              <div className="ghost en">05</div>
+              <div className="tag reveal">
+                <span className="pulse" /> New in RxSentinel
+              </div>
+              <h2 className="reveal d1">
+                নতুন যা <span className="hl">যোগ হয়েছে</span>
+              </h2>
+              <p className="sub reveal d2">
+                স্ক্যানের বাইরেও এখন পুরো সিস্টেম — রোগ-অনুযায়ী যাচাই,
+                ওষুধের ডিরেক্টরি, প্যাকেটের সত্যতা ও রিকল নোটিশ, আর
+                হোমপেজেই ডাটাবেজ-ইন্টারনেট ঘেঁটা রোবট সহকারী।
+              </p>
+              <div className="grid">
+                <Link href="/disease" className="card reveal d1">
+                  <div className="ico">🩺</div>
+                  <h3>রোগ অনুযায়ী যাচাই</h3>
+                  <p>
+                    রোগের নাম দিন, ওষুধের নাম বা প্যাকেটের ছবি দিন — ডাটাবেজের
+                    ইন্ডিকেশনে মিলিয়ে AI বলে উপযুক্ত, আংশিক, নাকি তথ্য নেই।
+                  </p>
+                </Link>
+                <Link href="/medicines" className="card reveal d2">
+                  <div className="ico">🔎</div>
+                  <h3>মেডিসিন ডিরেক্টরি</h3>
+                  <p>
+                    ২৬ হাজার+ ব্র্যান্ড: নাম, জেনেরিক, উপাদান বা কোম্পানি দিয়ে
+                    খুঁজুন, শক্তি ও মোনোগ্রাফ এক প্যানেলে দেখুন।
+                  </p>
+                </Link>
+                <div className="card reveal d3">
+                  <div className="ico">🛡️</div>
+                  <h3>সত্যতা ও রিকল যাচাই</h3>
+                  <p>
+                    প্যাকেটের কোম্পানি ও শক্তি ডাটাবেজের সঙ্গে মিলিয়ে দেখা হয়,
+                    আর অফিসিয়াল সতর্কতা নোটিশ থাকলে High রিস্ক অ্যালার্ট।
+                  </p>
+                </div>
+                <div className="card reveal d4">
+                  <div className="ico">🤖</div>
+                  <h3>রোবট সহকারী</h3>
+                  <p>
+                    হোমপেজের 3D ডাক্তার-রোবট — আমাদের ডাটাবেজ ও ইন্টারনেট
+                    ঘেঁটে যেকোনো ওষুধ-প্রশ্নের উত্তর দেয়।
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* 6 · CTA */}
         <section
           data-scene
           className="scene center"
