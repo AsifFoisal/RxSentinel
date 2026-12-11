@@ -1490,7 +1490,12 @@ export default function LandingPage() {
                 >
                   এখনই স্ক্যান করুন
                 </button>
-                <a className="btn en" href="#">
+                <a
+                  className="btn en"
+                  href="https://github.com/AsifFoisal/RxSentinel"
+                  target="_blank"
+                  rel="noreferrer"
+                >
                   GitHub
                 </a>
               </div>
