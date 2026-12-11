@@ -245,7 +245,7 @@ export default function MedicinesPage() {
       {/* ---------- Table ---------- */}
       <section className="theme-card overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[860px] border-collapse text-left text-sm">
+          <table className="w-full min-w-[760px] border-collapse text-left text-sm">
             <thead>
               <tr className="border-b border-white/10 text-xs uppercase tracking-wide text-fog">
                 <th className="px-4 py-3 font-semibold">ওষুধ</th>
@@ -253,14 +253,13 @@ export default function MedicinesPage() {
                 <th className="px-4 py-3 font-semibold">উপাদান</th>
                 <th className="px-4 py-3 font-semibold">শক্তি</th>
                 <th className="px-4 py-3 font-semibold">কোম্পানি</th>
-                <th className="px-4 py-3 text-right font-semibold">দাম*</th>
               </tr>
             </thead>
             <tbody>
               {loading &&
                 Array.from({ length: 6 }).map((_, i) => (
                   <tr key={`sk-${i}`} className="border-b border-white/5">
-                    {Array.from({ length: 6 }).map((__, j) => (
+                    {Array.from({ length: 5 }).map((__, j) => (
                       <td key={j} className="px-4 py-4">
                         <span className="block h-3 w-full max-w-[160px] animate-pulse rounded bg-white/10" />
                       </td>
@@ -309,9 +308,6 @@ export default function MedicinesPage() {
                       {strengthText(row)}
                     </td>
                     <td className="px-4 py-3 text-xs text-fog">{row.company || "—"}</td>
-                    <td className="px-4 py-3 text-right font-grotesk text-sm text-mist">
-                      {fmtPrice(row)}
-                    </td>
                   </motion.tr>
                 ))}
             </tbody>
@@ -362,9 +358,9 @@ export default function MedicinesPage() {
       </section>
 
       <p className="text-xs text-fog/70">
-        * দাম ডাটাসেটের স্ন্যাপশট — কখনো লাইভ দাম নয়। বর্তমান দাম ও
-        স্টকের জন্য MedEx লিংক দেখুন। তথ্য শুধু জানার জন্য; চিকিৎসা ঠিক
-        করেন ডাক্তার, ওষুধ দেন ফার্মাসিস্ট।
+        তথ্য শুধু জানার জন্য; চিকিৎসা ঠিক করেন ডাক্তার, ওষুধ দেন
+        ফার্মাসিস্ট। দাম (যেখানে আছে) ডাটাসেটের স্ন্যাপশট, লাইভ নয় —
+        বিস্তারিত প্যানেলে ও MedEx লিংকে দেখুন।
       </p>
 
       {/* ---------- Detail drawer ---------- */}
