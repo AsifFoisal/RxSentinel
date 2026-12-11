@@ -218,7 +218,7 @@ export default function RobotAssistant() {
   };
 
   return (
-    <div className="print-hide fixed right-4 bottom-4 z-[70] flex flex-col items-end gap-2 sm:right-6 sm:bottom-6">
+    <div className="print-hide fixed right-4 bottom-4 z-[70] flex max-h-[calc(100dvh-2rem)] flex-col items-end gap-2 sm:right-6 sm:bottom-6 sm:max-h-[calc(100dvh-3rem)]">
       <AnimatePresence>
         {open && (
           <motion.section
@@ -228,9 +228,12 @@ export default function RobotAssistant() {
             exit={{ opacity: 0, y: 12, scale: 0.97 }}
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
             // Anchored downward against the robot (flex column pinned
-            // to bottom-4/6): fills all height left after the shrunken
-            // robot's peek strip, so panel bottom hugs the robot peek.
-            className="flex h-[max(320px,calc(100dvh-6rem))] w-[min(400px,calc(100vw-2rem))] flex-col overflow-hidden rounded-3xl border border-white/12 bg-[#0b1220]/95 shadow-2xl backdrop-blur-md sm:h-[max(360px,calc(100dvh-6.5rem))]"
+            // to bottom-4/6). Height is flex-driven, NOT fixed: the
+            // wrapper is capped at the viewport height above, and the
+            // panel takes the leftover space (flex-1 + min-h-0) — so
+            // panel + robot box can never run off the top, however
+            // short the screen. Panel bottom hugs the robot peek.
+            className="flex min-h-0 w-[min(400px,calc(100vw-2rem))] flex-1 flex-col overflow-hidden rounded-3xl border border-white/12 bg-[#0b1220]/95 shadow-2xl backdrop-blur-md"
             aria-label="রোবট সহকারী চ্যাট"
           >
             <header className="flex items-center gap-3 border-b border-white/10 px-4 py-3">
