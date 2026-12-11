@@ -237,9 +237,9 @@ export default function ReconcilePage() {
             <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-accent" />
             প্রেসক্রিপশন বনাম দেওয়া ওষুধ
           </div>
-          <h1 className="mx-auto mt-5 max-w-2xl font-display text-4xl font-bold leading-[1.15] tracking-tight text-mist sm:mx-0 sm:text-5xl">
+          <h1 className="mx-auto mt-5 max-w-none font-display text-[clamp(1.15rem,6vw,3rem)] font-bold leading-[1.15] tracking-tight text-mist whitespace-nowrap sm:mx-0">
             যা লেখা ছিল,{" "}
-            <span className="theme-hl">তা-ই কি পেয়েছেন?</span>
+            <span className="theme-hl whitespace-nowrap">তা-ই কি পেয়েছেন?</span>
           </h1>
           <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-fog sm:mx-0">
             একদিকে প্রেসক্রিপশন, অন্যদিকে দেওয়া ওষুধের প্যাকেট স্ক্যান
