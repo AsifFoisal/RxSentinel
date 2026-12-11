@@ -186,7 +186,7 @@ export default function RobotAssistant() {
     // buffer mid-transition and make the robot vanish briefly.
     // Open: shrink hard so only its head/shoulders peek out below
     // the chat panel, freeing the screen height for the panel.
-    robotApiRef.current?.setScale(nextOpen ? 0.42 : 1);
+    robotApiRef.current?.setScale(nextOpen ? 0.36 : 1);
     if (nextOpen) robotApiRef.current?.setState("talking");
   };
 

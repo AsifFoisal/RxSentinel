@@ -617,10 +617,12 @@ export function mountDoctorRobot(
     // so there is no buffer-clear flicker while transitioning).
     currentScale += (targetScale - currentScale) * (1 - Math.pow(0.002, dt));
     robotRoot.scale.setScalar(currentScale);
-    // Anchor the scale at the wheel base (~y=-1.55 unscaled) so the
-    // robot shrinks UPWARD from its wheel instead of sinking through
-    // the bottom of the frame: compensate the root pivot.
-    robotRoot.position.y += (1 - currentScale) * 1.55;
+    // Anchor the scale at the wheel base so the wheel stays planted
+    // on the glowing platform while the body shrinks upward from it.
+    // robotRoot sits at y≈0; the wheel bottom is at local y≈-1.54.
+    // Scaling by s moves it to s*-1.54, so shift the root DOWN by
+    // (1-s)*1.54 to keep the wheel exactly where it was.
+    robotRoot.position.y -= (1 - currentScale) * 1.54;
 
     const shadowScale = (1 - bounce * 0.45) * currentScale;
     floorShadow.scale.set(shadowScale, shadowScale, 1);
