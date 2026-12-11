@@ -1,34 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import { Hind_Siliguri, Inter, Sora, Space_Grotesk } from "next/font/google";
+import "./fonts.css";
 import "./globals.css";
 
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
-  display: "swap",
-});
-
-const sora = Sora({
-  subsets: ["latin"],
-  variable: "--font-sora",
-  display: "swap",
-  weight: ["600", "700", "800"],
-});
-
-const hindSiliguri = Hind_Siliguri({
-  subsets: ["bengali", "latin"],
-  variable: "--font-hind-siliguri",
-  display: "swap",
-  weight: ["400", "500", "600", "700"],
-});
-
-// The landing's English display font.
-const spaceGrotesk = Space_Grotesk({
-  subsets: ["latin"],
-  variable: "--font-space-grotesk",
-  display: "swap",
-  weight: ["400", "500", "700"],
-});
+// Fonts are SELF-HOSTED (public/fonts + app/fonts.css). next/font/
+// google fetched the families during the build and failed on the host
+// ("Cannot read properties of null" in the Google loader), and a
+// runtime <link> to fonts.googleapis.com did not load in every
+// environment. Local woff2 files remove both dependencies; the CSS
+// stacks in globals.css still provide system fallbacks.
 
 export const metadata: Metadata = {
   title: "RxSentinel — Medicine Safety Check",
@@ -55,9 +34,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="bn">
-      <body
-        className={`${inter.variable} ${sora.variable} ${hindSiliguri.variable} ${spaceGrotesk.variable} min-h-screen bg-ink-50 font-sans text-ink-900 antialiased`}
-      >
+      <body className="min-h-screen bg-ink-50 font-sans text-ink-900 antialiased">
         {children}
       </body>
     </html>
