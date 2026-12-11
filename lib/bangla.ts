@@ -174,7 +174,7 @@ export function findingBangla(f: Finding): FindingBangla {
         sentence:
           "এই ওষুধের মেয়াদের তারিখ পড়া যায়নি — প্যাকেটে দেখে নিন।",
         detail: `${f.medicine ?? "এই ওষুধটির"} মেয়াদের তারিখ পড়া যায়নি, তাই মেয়াদ যাচাই করা হয়নি। প্যাকেটে ছাপা তারিখ দেখে নিন।`,
-        action: "প্যাকেট থেকে মেয়াদের তারিখ পড়ে আবার দিন YYYY-MM আকারে।",
+        action: "প্যাকেটে ছাপা মেয়াদের তারিখ দেখে নিন।",
       };
     // Not listed in the spec, but the engine emits it (assess() for a
     // medicine the database does not carry) — map it, don't drop it.
