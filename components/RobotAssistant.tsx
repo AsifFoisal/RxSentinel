@@ -184,7 +184,9 @@ export default function RobotAssistant() {
     // Shrink/grow the robot INSIDE the 3D scene (smooth per-frame).
     // Resizing the canvas element instead would clear the WebGL
     // buffer mid-transition and make the robot vanish briefly.
-    robotApiRef.current?.setScale(nextOpen ? 0.55 : 1);
+    // Open: shrink hard so only its head/shoulders peek out below
+    // the chat panel, freeing the screen height for the panel.
+    robotApiRef.current?.setScale(nextOpen ? 0.42 : 1);
     if (nextOpen) robotApiRef.current?.setState("talking");
   };
 
@@ -225,7 +227,10 @@ export default function RobotAssistant() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 12, scale: 0.97 }}
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            className="flex h-[min(560px,72vh)] w-[min(400px,calc(100vw-2rem))] flex-col overflow-hidden rounded-3xl border border-white/12 bg-[#0b1220]/95 shadow-2xl backdrop-blur-md"
+            // Fills the screen height left after the shrunken robot's
+            // peek strip below it (bottom-4 inset + ~88px robot peek
+            // + 12px gap), so panel + robot together fit the viewport.
+            className="flex h-[max(320px,calc(100dvh-7.5rem))] w-[min(400px,calc(100vw-2rem))] flex-col overflow-hidden rounded-3xl border border-white/12 bg-[#0b1220]/95 shadow-2xl backdrop-blur-md sm:h-[max(360px,calc(100dvh-8rem))]"
             aria-label="রোবট সহকারী চ্যাট"
           >
             <header className="flex items-center gap-3 border-b border-white/10 px-4 py-3">
