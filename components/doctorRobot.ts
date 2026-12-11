@@ -25,6 +25,13 @@ export type RobotApiRef = {
     setState: (s: RobotMode) => void;
     /** Drag-to-rotate: negative/positive yaw delta in radians. */
     nudgeYaw: (d: number) => void;
+    /**
+     * Target scale for the robot inside the scene (1 = full size,
+     * ~0.55 = shrunk while chat is open). Applied smoothly per-frame
+     * so the shrink/grow is visible in real time — the canvas itself
+     * never resizes, which avoids the WebGL buffer-clear flicker.
+     */
+    setScale: (s: number) => void;
   } | null;
 };
 
@@ -542,12 +549,17 @@ export function mountDoctorRobot(
   /* ---- animation: chat states + cursor gaze + page scroll ---- */
   let mode: RobotMode = "idle";
   let yawOffset = 0;
+  let targetScale = 1;
+  let currentScale = 1;
   apiRef.current = {
     setState: (s) => {
       mode = s;
     },
     nudgeYaw: (d) => {
       yawOffset = clamp(yawOffset + d, -1.4, 1.4);
+    },
+    setScale: (s) => {
+      targetScale = clamp(s, 0.3, 1.25);
     },
   };
 
@@ -600,7 +612,17 @@ export function mountDoctorRobot(
       Math.sin(t * 0.45) * 0.1 + Math.sin(smoothScroll * TAU) * 0.3 + yawOffset;
     robotRoot.rotation.z = Math.sin(t * 2.0) * 0.02;
 
-    const shadowScale = 1 - bounce * 0.45;
+    // Real-time in-scene shrink/grow toward the target scale
+    // (frame-rate independent smoothing; canvas size never changes,
+    // so there is no buffer-clear flicker while transitioning).
+    currentScale += (targetScale - currentScale) * (1 - Math.pow(0.002, dt));
+    robotRoot.scale.setScalar(currentScale);
+    // Anchor the scale at the wheel base (~y=-1.55 unscaled) so the
+    // robot shrinks UPWARD from its wheel instead of sinking through
+    // the bottom of the frame: compensate the root pivot.
+    robotRoot.position.y += (1 - currentScale) * 1.55;
+
+    const shadowScale = (1 - bounce * 0.45) * currentScale;
     floorShadow.scale.set(shadowScale, shadowScale, 1);
     wheelMesh.rotation.x += dt * 1.6;
 

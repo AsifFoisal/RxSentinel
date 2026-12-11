@@ -86,6 +86,7 @@ export default function RobotAssistant() {
   const robotApiRef = useRef<{
     setState: (s: RobotMode) => void;
     nudgeYaw: (d: number) => void;
+    setScale: (s: number) => void;
   } | null>(null);
   const [open, setOpen] = useState(false);
   const [hasGl, setHasGl] = useState(false);
@@ -178,8 +179,13 @@ export default function RobotAssistant() {
   }, [open]);
 
   const toggle = () => {
-    setOpen((v) => !v);
-    if (!open) robotApiRef.current?.setState("talking");
+    const nextOpen = !open;
+    setOpen(nextOpen);
+    // Shrink/grow the robot INSIDE the 3D scene (smooth per-frame).
+    // Resizing the canvas element instead would clear the WebGL
+    // buffer mid-transition and make the robot vanish briefly.
+    robotApiRef.current?.setScale(nextOpen ? 0.55 : 1);
+    if (nextOpen) robotApiRef.current?.setState("talking");
   };
 
   /* Drag horizontally to spin the robot; a click without drag
@@ -381,8 +387,16 @@ export default function RobotAssistant() {
           aria-label={open ? "রোবট চ্যাট বন্ধ করুন" : "রোবটের সাথে কথা বলুন"}
           aria-expanded={open}
           title="টেনে ঘোরান • ক্লিক করলে চ্যাট খুলবে"
-          className={`relative block cursor-grab touch-none items-center justify-center overflow-visible rounded-[2rem] transition-all duration-300 active:cursor-grabbing ${
-            open ? "h-28 w-24 sm:h-32 sm:w-28" : "h-44 w-36 sm:h-56 sm:w-44"
+          className={`relative block cursor-grab touch-none items-center justify-center overflow-visible rounded-[2rem] duration-300 active:cursor-grabbing ${
+            // Fixed large canvas in both states — the robot shrinks
+            // via in-scene scale (setScale), never via element resize,
+            // so it stays visible shrinking in real time. Only the
+            // fallback (no WebGL) box also shrinks with the state.
+            hasGl
+              ? "h-44 w-36 sm:h-56 sm:w-44"
+              : open
+                ? "h-28 w-24 sm:h-32 sm:w-28"
+                : "h-44 w-36 sm:h-56 sm:w-44"
           } ${
             hasGl
               ? "bg-transparent"
