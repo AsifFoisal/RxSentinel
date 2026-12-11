@@ -227,13 +227,13 @@ export default function RobotAssistant() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 12, scale: 0.97 }}
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            // Anchored downward against the robot (flex column pinned
-            // to bottom-4/6). Height is flex-driven, NOT fixed: the
-            // wrapper is capped at the viewport height above, and the
-            // panel takes the leftover space (flex-1 + min-h-0) — so
-            // panel + robot box can never run off the top, however
-            // short the screen. Panel bottom hugs the robot peek.
-            className="flex min-h-0 w-[min(400px,calc(100vw-2rem))] flex-1 flex-col overflow-hidden rounded-3xl border border-white/12 bg-[#0b1220]/95 shadow-2xl backdrop-blur-md"
+            // Tall panel anchored downward against the robot.
+            // Height = all space left above the robot's peek strip
+            // (bottom inset + peek + gap + a small top margin), so
+            // the box sits a bit down from the screen top — fully
+            // visible, never cut — while staying as tall as possible.
+            // The wrapper's max-h keeps the whole stack on-screen.
+            className="flex h-[calc(100dvh-8.5rem)] w-[min(400px,calc(100vw-2rem))] shrink-0 flex-col overflow-hidden rounded-3xl border border-white/12 bg-[#0b1220]/95 shadow-2xl backdrop-blur-md sm:h-[calc(100dvh-9rem)]"
             aria-label="রোবট সহকারী চ্যাট"
           >
             <header className="flex items-center gap-3 border-b border-white/10 px-4 py-3">
