@@ -26,6 +26,7 @@ import {
   type ChatMessage,
   type RobotChatResponse,
 } from "@/lib/api";
+import { stripInlineCitations } from "@/lib/stripCitations";
 
 const TAU = Math.PI * 2;
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -592,7 +593,7 @@ export default function RobotAssistant() {
                   {m.role === "assistant" ? (
                     <div className="leading-relaxed">
                       <ReactMarkdown components={markdownComponents}>
-                        {m.content}
+                        {stripInlineCitations(m.content)}
                       </ReactMarkdown>
                     </div>
                   ) : (

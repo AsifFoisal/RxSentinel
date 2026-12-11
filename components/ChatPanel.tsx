@@ -10,6 +10,7 @@ import {
   type Prescription,
   type SafetyReport,
 } from "@/lib/api";
+import { stripInlineCitations } from "@/lib/stripCitations";
 
 interface ChatPanelProps {
   prescription: Prescription | null;
@@ -152,7 +153,7 @@ export default function ChatPanel({ prescription, report }: ChatPanelProps) {
                   {m.role === "assistant" ? (
                     <div className="leading-relaxed">
                       <ReactMarkdown components={markdownComponents}>
-                        {m.content}
+                        {stripInlineCitations(m.content)}
                       </ReactMarkdown>
                     </div>
                   ) : (
