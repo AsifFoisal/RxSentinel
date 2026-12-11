@@ -1218,6 +1218,9 @@ export default function LandingPage() {
           💊 Rx<em>Sentinel</em>
         </div>
         <div className="nav-row">
+          <Link href="/disease" className="landing-nav-link">
+            রোগ
+          </Link>
           <Link href="/medicines" className="landing-nav-link">
             ওষুধ
           </Link>

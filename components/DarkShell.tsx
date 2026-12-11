@@ -1,10 +1,11 @@
 import Link from "next/link";
 import Disclaimer from "@/components/Disclaimer";
 
-type Page = "scan" | "medicines" | "reconcile";
+type Page = "scan" | "disease" | "medicines" | "reconcile";
 
 const NAV: { key: Page; href: string; label: string }[] = [
   { key: "scan", href: "/scan", label: "স্ক্যান" },
+  { key: "disease", href: "/disease", label: "রোগ" },
   { key: "medicines", href: "/medicines", label: "ওষুধ" },
   { key: "reconcile", href: "/reconcile", label: "মিলান" },
 ];

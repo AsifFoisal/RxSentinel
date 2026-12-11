@@ -412,3 +412,43 @@ export async function getMedicineDetail(brand: string): Promise<MedicineDetail> 
   return jsonOrThrow<MedicineDetail>(res);
 }
 
+/* ------------------------------------------------- disease suitability */
+
+export type DiseaseVerdict = "suitable" | "partial" | "not_indicated" | "unknown";
+
+export interface DiseaseItem {
+  medicine: string;
+  verdict: DiseaseVerdict;
+  reason: string;
+}
+
+export interface DiseaseResult {
+  disease: string;
+  medicines: string[];
+  verdict: DiseaseVerdict;
+  summary: string;
+  items: DiseaseItem[];
+  engine: string;
+  ai?: boolean;
+  disclaimer?: string;
+  detail?: string;
+}
+
+/** Is this medicine right for this disease? Send either names (text)
+    or a photo the vision reader turns into names. */
+export async function checkDisease(input: {
+  disease: string;
+  medicines?: string;
+  image?: File | null;
+}): Promise<DiseaseResult> {
+  const form = new FormData();
+  form.append("disease", input.disease);
+  form.append("medicines", input.medicines ?? "");
+  if (input.image) form.append("image", input.image);
+  const res = await fetch(`${API_URL}/api/disease-check`, {
+    method: "POST",
+    body: form,
+  });
+  return jsonOrThrow<DiseaseResult>(res);
+}
+
