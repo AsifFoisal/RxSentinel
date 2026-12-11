@@ -394,24 +394,25 @@ export default function RobotAssistant() {
           onPointerUp={onRobotPointerUp}
           aria-label={open ? "রোবট চ্যাট বন্ধ করুন" : "রোবটের সাথে কথা বলুন"}
           aria-expanded={open}
-          className={`relative block cursor-grab touch-none items-center justify-center overflow-visible rounded-[2rem] transition-[height] duration-300 active:cursor-grabbing ${
-            // Open: the BOX also shrinks (h-36/44) so panel + robot
-            // fit the viewport with the robot peek visible. The box
-            // resize happens once per open/close toggle while the
-            // in-scene shrink animates — the robot stays visible
-            // throughout (verified); closed: full-size box.
-            open
-              ? "h-36 w-36 sm:h-44 sm:w-44"
-              : "h-44 w-36 sm:h-56 sm:w-44"
-          } ${
+          className={`relative block cursor-grab touch-none overflow-visible rounded-[2rem] transition-[height] duration-300 active:cursor-grabbing ${
+            // Only the LAYOUT box animates here. The canvas inside has
+            // a FIXED size in every state (bottom-anchored below), so
+            // the WebGL buffer is never resized during the transition —
+            // no per-frame buffer clear, no flicker. The visible shrink
+            // is the smooth in-scene scale.
+            hasGl ? "" : "flex items-center justify-center"
+          } ${open ? "h-36 w-36 sm:h-44 sm:w-44" : "h-44 w-36 sm:h-56 sm:w-44"} ${
             hasGl
               ? "bg-transparent"
-              : "flex border border-white/15 bg-[#0b1220]/80 shadow-2xl backdrop-blur-md hover:border-accent/50"
+              : "border border-white/15 bg-[#0b1220]/80 shadow-2xl backdrop-blur-md hover:border-accent/50"
           }`}
         >
           <span
             ref={mountRef}
-            className="absolute inset-0 overflow-visible"
+            // Fixed dimensions in BOTH states, pinned to the bottom:
+            // when the layout box shrinks, this just overflows upward
+            // (transparent canvas) while keeping its buffer intact.
+            className="absolute bottom-0 left-1/2 h-44 w-36 -translate-x-1/2 overflow-visible sm:h-56 sm:w-44"
             aria-hidden
           >
             <canvas ref={canvasRef} className="h-full w-full" />
