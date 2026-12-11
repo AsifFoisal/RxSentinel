@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
-import type { ScanList, ReaderMode } from "@/lib/api";
+import type { ScanList } from "@/lib/api";
 import { FileDrop, type FileDropHandle } from "@/components/file-drop";
 import CameraCapture from "@/components/CameraCapture";
 
@@ -15,13 +15,9 @@ interface ScanFormProps {
   onScan: (files: File[]) => void;
   /** A photo just taken with the camera — starts a scan immediately. */
   onCameraCapture: (file: File) => void;
-  /** Reader mode: "auto" (OCR first, AI fallback) or "llm" (AI only).
-      Flipping it re-scans, so the two can be compared on one image. */
-  reader: ReaderMode;
-  onReaderChange: (next: ReaderMode) => void;
   /** Upload only: just the drop zone and the camera button. Used by
-      the landing capsule, which keeps the reader/list choice out of
-      the way — the scan there uses the defaults. */
+      the landing capsule, which keeps the list choice out of the
+      way — the scan there uses the defaults. */
   minimal?: boolean;
   /** Bumping this clears the dropper — the capsule resets its upload
       area once a scan's result has been handed off. */
@@ -35,8 +31,6 @@ export default function ScanForm({
   scanning,
   onScan,
   onCameraCapture,
-  reader,
-  onReaderChange,
   minimal = false,
   resetSignal = 0,
 }: ScanFormProps) {
@@ -100,49 +94,6 @@ export default function ScanForm({
           : "rounded-2xl border border-white/10 bg-white/[0.04] p-4 shadow-soft sm:p-6"
       }
     >
-      {/* Reader mode first: pick it before uploading, so the first
-          scan already uses the chosen reader. Hidden in the capsule's
-          upload-only surface — that scan uses the default reader. */}
-      {!minimal && (
-        <div>
-          <span className="text-xs font-semibold uppercase tracking-wide text-fog">
-            পড়ার ধরন
-          </span>
-          <div
-            role="group"
-            aria-label="পড়ার ধরন"
-            className="mt-2 flex rounded-full bg-white/5 p-1"
-          >
-            {(
-              [
-                ["auto", "অটো"],
-                ["llm", "শুধু AI"],
-              ] as [ReaderMode, string][]
-            ).map(([value, label]) => (
-              <button
-                key={value}
-                type="button"
-                aria-pressed={reader === value}
-                disabled={scanning}
-                onClick={() => onReaderChange(value)}
-                className={`min-h-11 flex-1 whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium transition sm:flex-none disabled:cursor-not-allowed disabled:opacity-50 ${
-                  reader === value
-                    ? "bg-accent text-[#04211c] shadow-soft"
-                    : "text-fog hover:text-mist"
-                }`}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-          <p className="mt-2 text-xs text-fog">
-            {reader === "auto"
-              ? "OCR আগে পড়বে, দরকার হলে AI — ছাপা লেখায় দ্রুত"
-              : "AI সরাসরি সব পড়বে — হাতের লেখায় ভালো, একটু ধীর হতে পারে"}
-          </p>
-        </div>
-      )}
-
       <FileDrop
         ref={fileDropRef}
         maxSize={10 * 1024 * 1024}

@@ -7,7 +7,6 @@ import {
   scanBatch,
   scanImage,
   type Prescription,
-  type ReaderMode,
   type SafetyReport,
   type ScanList,
   type ScanResponse,
@@ -52,7 +51,6 @@ export default function ScanExperience({
   // The default is LLM-only: it won the Dec 1 A/B test on the Seclo
   // strip (1–5 s, exact result) while Auto was slower and still
   // showed only the generic.
-  const [reader, setReader] = useState<ReaderMode>("llm");
   const [scanning, setScanning] = useState(false);
   // Which path started the current scan: the camera path shows its
   // own laser animation instead of the ScanProgressModal.
@@ -85,7 +83,6 @@ export default function ScanExperience({
     filesOverride?: File[],
     source: "file" | "camera" = "file",
     listOverride?: ScanList,
-    readerOverride?: ReaderMode,
   ) => {
     const target = filesOverride ?? files;
     if (target.length === 0 || scanning) return;
@@ -107,12 +104,8 @@ export default function ScanExperience({
     try {
       const result =
         target.length === 1
-          ? await scanImage(target[0], listOverride ?? list, {
-              reader: readerOverride ?? reader,
-            })
-          : await scanBatch(target, listOverride ?? list, {
-              reader: readerOverride ?? reader,
-            });
+          ? await scanImage(target[0], listOverride ?? list)
+          : await scanBatch(target, listOverride ?? list);
       if (stepTimer.current) clearTimeout(stepTimer.current);
       setScanStep(2);
       setScan(result);
@@ -187,19 +180,6 @@ export default function ScanExperience({
     void onScan(files, "file", next);
   };
 
-  // Flipping the reader mode re-scans the selected files with the new
-  // mode — same as flipping the list. That is the A/B test: scan once
-  // on অটো, flip to শুধু AI, and compare the two results. With no
-  // files yet the choice still sticks, so the mode can be picked
-  // before uploading — the next scan uses it.
-  const handleReaderChange = (next: ReaderMode) => {
-    if (next === reader || scanning) return;
-    setReader(next);
-    if (files.length === 0) return;
-    autoScannedKey.current = filesKey(files);
-    void onScan(files, "file", undefined, next);
-  };
-
   // A photo just taken with the camera: it becomes the selected file
   // and the scan starts at once, on the camera path (laser view).
   const handleCameraCapture = (captured: File) => {
@@ -248,8 +228,6 @@ export default function ScanExperience({
           scanning={scanning}
           onScan={handleFileDrop}
           onCameraCapture={handleCameraCapture}
-          reader={reader}
-          onReaderChange={handleReaderChange}
           minimal={capsule}
           resetSignal={formReset}
         />

@@ -202,23 +202,14 @@ export async function checkHealth(): Promise<boolean> {
   }
 }
 
-/**
- * Which reader runs the scan: "auto" = PaddleOCR first, vision LLM
- * fallback; "llm" = the vision LLM reads the image directly, no OCR
- * pass. The toggle in ScanForm switches between them (and re-scans),
- * so the two can be compared on the same image.
- */
-export type ReaderMode = "auto" | "llm";
+/** Which reader runs the scan. The product always uses the vision
+    LLM ("llm"); "auto" stays only for API compatibility with older
+    clients. */
+export type ReaderMode = "llm" | "auto";
 
 /**
- * Scan an image. `opts.reader` picks the reader: "llm" skips
- * PaddleOCR and sends the image straight to the vision LLM — a
- * handwritten prescription reads badly under OCR and costs a model
- * load plus a wasted pass. "auto" runs intake in auto mode (printed
- * vs handwritten is detected from the image) and the result's
- * `prescription.source` says which reader was used. The default is
- * "llm" (it won the Dec 1 A/B test on the Seclo strip).
- * See PHASE4_UI_SPEC §1.
+ * Scan an image with the vision AI (the only reader in the UI). The
+ * API's `prescription.source` reports which reader produced the text.
  */
 export async function scanImage(
   image: File,

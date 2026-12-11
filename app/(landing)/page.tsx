@@ -1309,15 +1309,15 @@ export default function LandingPage() {
             <div className="copy">
               <div className="ghost en">01</div>
               <div className="tag reveal">
-                <span className="pulse" /> OCR Intake
+                <span className="pulse" /> AI Intake
               </div>
               <h2 className="reveal d1">
                 স্ক্যান করলেই <span className="hl">বুঝে নেয়</span>
               </h2>
               <p className="sub reveal d2">
-                ছাপা লেখা হোক বা হাতে লেখা প্রেসক্রিপশন — অটো মোড নিজেই
-                ঠিক ইঞ্জিন বেছে নেয়, আর শুধু AI মোডে AI সরাসরি পড়ে।
-                ক্যামেরা খুললেই স্ক্যান শুরু।
+                ছাপা লেখা হোক বা হাতে লেখা প্রেসক্রিপশন — AI সরাসরি
+                পড়ে নেয়, নাম-মাত্রা-মেয়াদ এক স্ক্যানে। ক্যামেরা
+                খুললেই স্ক্যান শুরু।
               </p>
               <div className="scanbox reveal d3">
                 <div className="laser" />
@@ -1333,7 +1333,7 @@ export default function LandingPage() {
                   ✍️
                 </div>
                 <span className="badge-ocr en">
-                  AUTO · PaddleOCR → Vision LLM (&lt;0.7)
+                  VISION AI · ছাপা + হাতে লেখা
                 </span>
               </div>
               <div className="cta-row reveal d4" style={{ marginTop: 18 }}>
