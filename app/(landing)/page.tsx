@@ -1220,12 +1220,6 @@ export default function LandingPage() {
           <Link href="/reconcile" className="landing-nav-link">
             মিলান
           </Link>
-          <Link href="/admin" className="landing-nav-link">
-            অ্যাডমিন
-          </Link>
-          <a className="btn solid" href="#cta">
-            ডেমো দেখুন
-          </a>
         </div>
       </header>
 

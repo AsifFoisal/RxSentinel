@@ -1,12 +1,11 @@
 import Link from "next/link";
 import Disclaimer from "@/components/Disclaimer";
 
-type Page = "scan" | "reconcile" | "admin";
+type Page = "scan" | "reconcile";
 
 const NAV: { key: Page; href: string; label: string }[] = [
   { key: "scan", href: "/scan", label: "স্ক্যান" },
   { key: "reconcile", href: "/reconcile", label: "মিলান" },
-  { key: "admin", href: "/admin", label: "অ্যাডমিন" },
 ];
 
 /**
@@ -24,7 +23,8 @@ export default function DarkShell({
   active,
   children,
 }: {
-  active: Page;
+  // "admin" kept so /(app) layout type-checks; no nav item matches it.
+  active: Page | "admin";
   children: React.ReactNode;
 }) {
   return (
