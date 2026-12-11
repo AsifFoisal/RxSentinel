@@ -144,6 +144,32 @@ export default function ResultsView({
             )}
           </div>
         ) : (
+          <>
+          {(prescription.expiry || prescription.batch) && (
+            <div className="mb-3 rounded-2xl border border-accent/35 bg-accent/[0.08] px-5 py-4">
+              <p className="font-display text-sm font-bold text-mist">
+                📅 এই ছবিতে পাওয়া তথ্য
+              </p>
+              <dl className="mt-2 flex flex-wrap gap-x-6 gap-y-1 text-sm">
+                {prescription.expiry && (
+                  <div className="flex gap-2">
+                    <dt className="text-fog">মেয়াদ (EXP)</dt>
+                    <dd className="font-semibold text-mist">
+                      {prescription.expiry}
+                    </dd>
+                  </div>
+                )}
+                {prescription.batch && (
+                  <div className="flex gap-2">
+                    <dt className="text-fog">ব্যাচ</dt>
+                    <dd className="font-semibold text-mist">
+                      {prescription.batch}
+                    </dd>
+                  </div>
+                )}
+              </dl>
+            </div>
+          )}
           <div className="flex flex-wrap gap-3">
             {prescription.medicines.map((med, i) => (
               <motion.article
@@ -185,6 +211,18 @@ export default function ResultsView({
                       {strengthOf(med)}
                     </dd>
                   </div>
+                  {med.expiry && (
+                    <div>
+                      <dt className="text-xs text-fog">মেয়াদ</dt>
+                      <dd className="font-medium text-mist">{med.expiry}</dd>
+                    </div>
+                  )}
+                  {med.batch && (
+                    <div>
+                      <dt className="text-xs text-fog">ব্যাচ</dt>
+                      <dd className="font-medium text-mist">{med.batch}</dd>
+                    </div>
+                  )}
                 </dl>
                 <div className="mt-3">
                   {med.provenance === "web-unverified" ? (
@@ -215,6 +253,7 @@ export default function ResultsView({
               </motion.article>
             ))}
           </div>
+          </>
         )}
       </div>
 
