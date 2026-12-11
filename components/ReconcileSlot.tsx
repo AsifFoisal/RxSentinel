@@ -8,10 +8,10 @@ import { FileDrop, type FileDropHandle } from "@/components/file-drop";
 import CameraCapture from "@/components/CameraCapture";
 
 const RISK_BADGE: Record<string, string> = {
-  Low: "bg-emerald-100 text-emerald-800 ring-emerald-200",
-  Warning: "bg-amber-100 text-amber-800 ring-amber-200",
-  Unknown: "bg-slate-200 text-slate-700 ring-slate-300",
-  High: "bg-red-100 text-red-800 ring-red-200",
+  Low: "bg-emerald-500/12 text-emerald-300 ring-emerald-500/35",
+  Warning: "bg-amber-500/12 text-amber-300 ring-amber-500/35",
+  Unknown: "bg-slate-500/12 text-slate-300 ring-slate-500/35",
+  High: "bg-red-500/12 text-red-300 ring-red-500/35",
 };
 
 interface ReconcileSlotProps {
@@ -101,20 +101,30 @@ export default function ReconcileSlot({
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-      className="rounded-2xl border border-ink-100 bg-white p-4 shadow-soft sm:p-6"
+      className={`theme-card flex flex-col p-4 ${
+        scan ? "border-accent/30 bg-accent/[0.045]" : ""
+      }`}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="font-display text-lg font-bold text-ink-900">
+        <h3 className="flex items-center gap-2.5 font-display text-base font-bold text-mist">
+          <span
+            className={`h-2 w-2 rounded-full ${
+              scan
+                ? "bg-emerald-400 shadow-[0_0_10px_rgba(52,211,153,.8)]"
+                : "bg-white/25"
+            }`}
+            aria-hidden
+          />
           {title}
-        </h2>
+        </h3>
         {scan && (
           <button
             type="button"
             onClick={handleClear}
             disabled={scanning}
-            className="min-h-9 rounded-full border border-ink-200 px-3 py-1.5 text-xs font-semibold text-ink-600 transition hover:bg-ink-50 disabled:cursor-not-allowed disabled:opacity-50"
+            className="min-h-9 rounded-full border border-white/12 px-3 py-1.5 text-xs font-semibold text-fog transition hover:border-accent/40 hover:bg-white/5 hover:text-mist disabled:cursor-not-allowed disabled:opacity-50"
           >
-            মুছে আবার স্ক্যান করুন
+            ↺ আবার স্ক্যান
           </button>
         )}
       </div>
@@ -134,7 +144,7 @@ export default function ReconcileSlot({
               ঝুঁকি: {riskLabel(riskLevel)}
             </motion.span>
           )}
-          <span className="rounded-full bg-ink-100 px-3 py-1.5 text-xs font-medium text-ink-600">
+          <span className="rounded-full bg-white/[0.06] px-3 py-1.5 text-xs font-medium text-fog ring-1 ring-white/10">
             {medicines.length}টি ওষুধ
           </span>
         </div>
@@ -145,12 +155,12 @@ export default function ReconcileSlot({
           {medicines.map((med, i) => (
             <li
               key={`${med.brand ?? med.generic ?? "med"}-${i}`}
-              className="flex items-baseline justify-between gap-3 rounded-xl bg-ink-50/60 px-3 py-2 text-sm"
+              className="flex items-baseline justify-between gap-3 rounded-lg bg-white/[0.04] px-3 py-2 text-sm"
             >
-              <span className="font-medium text-ink-900">
+              <span className="font-medium text-mist">
                 {med.brand ?? med.generic ?? "অজানা ওষুধ"}
               </span>
-              <span className="shrink-0 text-xs text-ink-500">
+              <span className="shrink-0 font-grotesk text-xs text-fog">
                 {med.strength_parts?.join(" + ") ??
                   (med.strength_mg != null ? `${med.strength_mg} mg` : "—")}
                 {med.doses_per_day != null
@@ -175,7 +185,7 @@ export default function ReconcileSlot({
         type="button"
         onClick={() => setCameraOpen(true)}
         disabled={scanning}
-        className="mt-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-ink-200 bg-white px-4 text-sm font-semibold text-ink-800 transition hover:bg-ink-50 disabled:cursor-not-allowed disabled:opacity-50"
+        className="theme-btn-ghost mt-3 min-h-12 w-full rounded-xl"
       >
         <svg
           viewBox="0 0 24 24"
@@ -200,10 +210,9 @@ export default function ReconcileSlot({
         onCapture={handleCameraCapture}
       />
 
-      <p className="mt-3 text-xs text-ink-400">
+      <p className="mt-auto pt-3 text-[0.7rem] leading-relaxed text-fog/70">
         {list === "prescription" ? "প্রেসক্রিপশন" : "দেওয়া ওষুধ"} হিসেবে
-        স্ক্যান করা হয়েছে। ছবি ছাড়ুন বা ছবি তুলুন — স্ক্যান নিজে থেকেই
-        শুরু হবে।
+        স্ক্যান হবে — ছবি দিলেই নিজে থেকে শুরু।
       </p>
     </motion.section>
   );

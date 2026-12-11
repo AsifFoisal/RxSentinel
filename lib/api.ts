@@ -23,6 +23,9 @@ export interface Medicine {
   batch?: string | null;
   source?: string;
   confidence?: number;
+  /** Short "what is it for" excerpt from the generic monograph
+      (indications) — display only, attached by the API when on file. */
+  indications?: string;
   /** Where the composition came from. Web rows are labelled, never DB fact. */
   provenance?: Provenance;
 }
@@ -45,6 +48,11 @@ export interface Prescription {
   confidence_threshold?: number;
   disclaimer?: string;
   list?: ScanList;
+  /** Document-level pack dates (strip edge / packet back). Present
+      when the scan found EXP/batch — possibly with no medicine named
+      in the same image. */
+  expiry?: string;
+  batch?: string;
 }
 
 export interface Finding {
@@ -52,6 +60,11 @@ export interface Finding {
   severity: string;
   ingredient_a?: string;
   ingredient_b?: string;
+  ingredient?: string;
+  medicines?: string[];
+  medicine?: string;
+  expiry?: string;
+  days_left?: number;
   title: string;
   detail: string;
   management?: string;

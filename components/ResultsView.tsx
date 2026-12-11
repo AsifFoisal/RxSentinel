@@ -108,11 +108,43 @@ export default function ResultsView({
           ওষুধ
         </h2>
         {prescription.medicines.length === 0 ? (
-          <p className="rounded-2xl border border-white/10 bg-white/[0.04] px-5 py-4 text-sm text-fog">
-            এই ছবি থেকে কোনো ওষুধ নিশ্চিত হয়নি।
-          </p>
+          <div className="space-y-3">
+            <p className="rounded-2xl border border-white/10 bg-white/[0.04] px-5 py-4 text-sm text-fog">
+              এই ছবি থেকে কোনো ওষুধের নাম পড়া যায়নি। ওষুধের নামসহ
+              প্যাকেটের সামনের ছবি দিন — মেয়াদের তারিখ যাচাই করা হবে।
+            </p>
+            {(prescription.expiry || prescription.batch) && (
+              <div className="rounded-2xl border border-accent/35 bg-accent/[0.08] px-5 py-4">
+                <p className="font-display text-sm font-bold text-mist">
+                  📅 এই ছবিতে পাওয়া তথ্য
+                </p>
+                <dl className="mt-2 flex flex-wrap gap-x-6 gap-y-1 text-sm">
+                  {prescription.expiry && (
+                    <div className="flex gap-2">
+                      <dt className="text-fog">মেয়াদ (EXP)</dt>
+                      <dd className="font-semibold text-mist">
+                        {prescription.expiry}
+                      </dd>
+                    </div>
+                  )}
+                  {prescription.batch && (
+                    <div className="flex gap-2">
+                      <dt className="text-fog">ব্যাচ</dt>
+                      <dd className="font-semibold text-mist">
+                        {prescription.batch}
+                      </dd>
+                    </div>
+                  )}
+                </dl>
+                <p className="mt-2 text-xs leading-relaxed text-fog">
+                  এই তারিখগুলো ওষুধের নামের সাথে স্ক্যান করলে মেয়াদ
+                  যাচাই হয়ে রিপোর্টে দেখাবে।
+                </p>
+              </div>
+            )}
+          </div>
         ) : (
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="flex flex-wrap gap-3">
             {prescription.medicines.map((med, i) => (
               <motion.article
                 key={`${med.brand ?? med.generic ?? "med"}-${i}`}
@@ -123,7 +155,7 @@ export default function ResultsView({
                   delay: i * 0.06,
                   ease: [0.22, 1, 0.36, 1],
                 }}
-                className="rounded-2xl border border-white/10 bg-white/[0.04] p-4 sm:p-5"
+                className="w-full rounded-2xl border border-white/10 bg-white/[0.04] p-4 sm:w-[calc(50%-6px)] sm:p-5"
               >
                 <h3 className="font-display text-base font-bold text-mist">
                   {med.brand ?? med.generic ?? "অজানা ওষুধ"}
@@ -132,6 +164,14 @@ export default function ResultsView({
                   {med.generic ??
                     (med.ingredients ? med.ingredients.join(" + ") : "—")}
                 </p>
+                {med.indications && (
+                  <p className="mt-2 rounded-lg bg-accent/[0.08] px-3 py-2 text-xs leading-relaxed text-mist ring-1 ring-accent/25">
+                    <span className="font-semibold text-accent">
+                      কীসের জন্য:{" "}
+                    </span>
+                    {med.indications}
+                  </p>
+                )}
                 <dl className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm">
                   <div>
                     <dt className="text-xs text-fog">দিনে মাত্রা</dt>

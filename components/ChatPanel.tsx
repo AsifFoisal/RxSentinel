@@ -77,6 +77,9 @@ export default function ChatPanel({ prescription, report }: ChatPanelProps) {
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  /** Per-message source lists start collapsed — the bubble shows a
+      "সূত্রসমূহ (N)" button and the citations unfold on tap. */
+  const [openSources, setOpenSources] = useState<Record<number, boolean>>({});
 
   const enabled = prescription !== null;
 
@@ -159,17 +162,32 @@ export default function ChatPanel({ prescription, report }: ChatPanelProps) {
                     m.sources &&
                     m.sources.length > 0 && (
                       <div className="mt-3 border-t border-white/10 pt-2 text-xs text-fog">
-                        <p className="font-medium">সূত্র:</p>
-                        <ul className="list-disc space-y-1 pl-5">
-                          {m.sources.map((s, j) => (
-                            <li key={`${s.id}-${j}`} className="break-words">
-                              <span className="font-medium text-mist">
-                                {s.source}:
-                              </span>{" "}
-                              {s.text}
-                            </li>
-                          ))}
-                        </ul>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setOpenSources((prev) => ({
+                              ...prev,
+                              [i]: !prev[i],
+                            }))
+                          }
+                          aria-expanded={Boolean(openSources[i])}
+                          className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-white/12 bg-white/[0.04] px-3 py-1.5 text-xs font-semibold text-fog transition hover:border-accent/40 hover:text-mist"
+                        >
+                          সূত্রসমূহ ({m.sources.length})
+                          <span aria-hidden>{openSources[i] ? "▴" : "▾"}</span>
+                        </button>
+                        {openSources[i] && (
+                          <ul className="mt-2 list-disc space-y-1 pl-5">
+                            {m.sources.map((s, j) => (
+                              <li key={`${s.id}-${j}`} className="break-words">
+                                <span className="font-medium text-mist">
+                                  {s.source}:
+                                </span>{" "}
+                                {s.text}
+                              </li>
+                            ))}
+                          </ul>
+                        )}
                       </div>
                     )}
                 </motion.div>

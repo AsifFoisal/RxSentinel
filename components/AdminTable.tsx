@@ -23,18 +23,18 @@ function SourceCell({ req }: { req: MedicineRequest }) {
           href={req.source}
           target="_blank"
           rel="noreferrer"
-          className="break-all text-sm text-brand-700 underline"
+          className="break-all text-sm text-accent underline decoration-accent/40 underline-offset-2 hover:decoration-accent"
         >
           সূত্রের পাতা
         </a>
       ) : (
-        <span className="text-sm text-ink-400">—</span>
+        <span className="text-sm text-fog/60">—</span>
       )}
       <span
-        className={`mt-1.5 block w-fit rounded-full px-2.5 py-1 text-xs font-medium ${
+        className={`mt-1.5 block w-fit rounded-full px-2.5 py-1 text-xs font-medium ring-1 ${
           req.source_verified
-            ? "bg-emerald-100 text-emerald-800"
-            : "bg-amber-100 text-amber-800"
+            ? "bg-emerald-500/12 text-emerald-300 ring-emerald-500/35"
+            : "bg-amber-500/12 text-amber-300 ring-amber-500/35"
         }`}
       >
         {req.source_verified ? "সূত্র যাচাই হয়েছে" : "সূত্র যাচাই হয়নি"}
@@ -105,7 +105,7 @@ export default function AdminTable({
 
   if (requests.length === 0) {
     return (
-      <p className="rounded-2xl border border-ink-100 bg-white px-5 py-6 text-sm text-ink-500 shadow-soft">
+      <p className="theme-card px-5 py-6 text-sm text-fog">
         এই ট্যাবে কোনো অনুরোধ নেই।
       </p>
     );
@@ -118,7 +118,7 @@ export default function AdminTable({
           type="button"
           disabled={busyId === req.id}
           onClick={() => approve(req)}
-          className="min-h-11 rounded-xl bg-emerald-600 px-4 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:bg-ink-200"
+          className="min-h-11 rounded-xl bg-emerald-600 px-4 text-sm font-semibold text-white transition hover:bg-emerald-500 disabled:cursor-not-allowed disabled:bg-white/10 disabled:text-fog"
         >
           অনুমোদন
         </button>
@@ -128,7 +128,7 @@ export default function AdminTable({
           onClick={() =>
             setRejectingId(rejectingId === req.id ? null : req.id)
           }
-          className="min-h-11 rounded-xl bg-red-600 px-4 text-sm font-semibold text-white transition hover:bg-red-700 disabled:bg-ink-200"
+          className="min-h-11 rounded-xl bg-red-600 px-4 text-sm font-semibold text-white transition hover:bg-red-500 disabled:cursor-not-allowed disabled:bg-white/10 disabled:text-fog"
         >
           বাতিল
         </button>
@@ -140,13 +140,13 @@ export default function AdminTable({
               onChange={(e) => setReason(e.target.value)}
               placeholder="বাতিলের কারণ"
               aria-label="বাতিলের কারণ"
-              className="min-h-11 w-full rounded-xl border border-ink-200 px-3 text-sm focus:border-brand-600 focus:outline-none"
+              className="min-h-11 w-full rounded-xl border border-white/12 bg-white/[0.04] px-3 text-sm text-mist placeholder:text-fog/60 focus:border-accent/50 focus:bg-white/[0.07] focus:outline-none"
             />
             <button
               type="button"
               disabled={busyId === req.id || !reason.trim()}
               onClick={() => reject(req)}
-              className="min-h-11 rounded-xl bg-ink-900 px-4 text-sm font-semibold text-white transition hover:bg-ink-800 disabled:bg-ink-200"
+              className="min-h-11 rounded-xl bg-white/[0.08] px-4 text-sm font-semibold text-mist ring-1 ring-white/12 transition hover:bg-white/[0.12] disabled:cursor-not-allowed disabled:opacity-50"
             >
               বাতিল নিশ্চিত করুন
             </button>
@@ -154,7 +154,7 @@ export default function AdminTable({
         )}
       </div>
     ) : (
-      <span className="text-xs text-ink-400">
+      <span className="text-xs text-fog/70">
         {REQUEST_STATUS_BN[req.status] ?? req.status}
       </span>
     );
@@ -162,12 +162,12 @@ export default function AdminTable({
   return (
     <div>
       {notice && (
-        <p className="mb-3 rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-800 ring-1 ring-emerald-100">
+        <p className="mb-3 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-300">
           {notice}
         </p>
       )}
       {error && (
-        <p className="mb-3 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700 ring-1 ring-red-100">
+        <p className="mb-3 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">
           {error}
         </p>
       )}
@@ -177,26 +177,26 @@ export default function AdminTable({
         {requests.map((req) => (
           <article
             key={req.id}
-            className="rounded-2xl border border-ink-100 bg-white p-4 shadow-soft"
+            className="theme-card p-4"
           >
-            <h3 className="font-display text-base font-bold text-ink-900">
+            <h3 className="font-display text-base font-bold text-mist">
               {req.brand}
             </h3>
             {req.company && (
-              <p className="text-xs text-ink-400">{req.company}</p>
+              <p className="text-xs text-fog/70">{req.company}</p>
             )}
             {req.dosage_form && (
-              <p className="text-xs text-ink-400">{req.dosage_form}</p>
+              <p className="text-xs text-fog/70">{req.dosage_form}</p>
             )}
-            <p className="mt-2 text-sm text-ink-700">
+            <p className="mt-2 text-sm text-mist">
               {req.generic_title ?? req.ingredients.join(" + ")}
             </p>
             {req.generic_title && req.ingredients.length > 0 && (
-              <p className="text-xs text-ink-400">
+              <p className="text-xs text-fog/70">
                 {req.ingredients.join(" + ")}
               </p>
             )}
-            <p className="mt-1 text-sm text-ink-500">
+            <p className="mt-1 text-sm text-fog">
               শক্তি:{" "}
               {req.strength_parts.length > 0
                 ? req.strength_parts.join(" + ")
@@ -205,7 +205,7 @@ export default function AdminTable({
             <div className="mt-3">
               <SourceCell req={req} />
             </div>
-            <p className="mt-2 text-xs text-ink-400">
+            <p className="mt-2 text-xs text-fog/70">
               স্ক্যান: {req.scan_count} · {formatDate(req.first_seen)} →{" "}
               {formatDate(req.last_seen)}
             </p>
@@ -215,44 +215,44 @@ export default function AdminTable({
       </div>
 
       {/* Desktop: table. */}
-      <div className="hidden overflow-x-auto rounded-2xl border border-ink-100 bg-white shadow-soft md:block">
+      <div className="theme-card hidden overflow-x-auto md:block">
         <table className="w-full text-left text-sm">
-          <thead className="bg-ink-50 text-xs uppercase tracking-wide text-ink-400">
+          <thead className="border-b border-white/10 text-xs uppercase tracking-wide text-fog/70">
             <tr>
-              <th className="px-4 py-3">ব্র্যান্ড</th>
-              <th className="px-4 py-3">উপাদান</th>
-              <th className="px-4 py-3">শক্তি</th>
-              <th className="px-4 py-3">সূত্র</th>
-              <th className="px-4 py-3">স্ক্যান</th>
-              <th className="px-4 py-3">প্রথম / শেষ দেখা</th>
-              <th className="px-4 py-3">করণীয়</th>
+              <th className="px-4 py-3 font-semibold">ব্র্যান্ড</th>
+              <th className="px-4 py-3 font-semibold">উপাদান</th>
+              <th className="px-4 py-3 font-semibold">শক্তি</th>
+              <th className="px-4 py-3 font-semibold">সূত্র</th>
+              <th className="px-4 py-3 font-semibold">স্ক্যান</th>
+              <th className="px-4 py-3 font-semibold">প্রথম / শেষ দেখা</th>
+              <th className="px-4 py-3 font-semibold">করণীয়</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-ink-100">
+          <tbody className="divide-y divide-white/[0.07]">
             {requests.map((req) => (
-              <tr key={req.id}>
-                <td className="px-4 py-3 font-medium text-ink-900">
+              <tr key={req.id} className="transition hover:bg-white/[0.03]">
+                <td className="px-4 py-3 font-medium text-mist">
                   {req.brand}
                   {req.company && (
-                    <span className="block text-xs font-normal text-ink-400">
+                    <span className="block text-xs font-normal text-fog/70">
                       {req.company}
                     </span>
                   )}
                   {req.dosage_form && (
-                    <span className="block text-xs font-normal text-ink-400">
+                    <span className="block text-xs font-normal text-fog/70">
                       {req.dosage_form}
                     </span>
                   )}
                 </td>
-                <td className="px-4 py-3 text-ink-700">
+                <td className="px-4 py-3 text-mist">
                   {req.generic_title ?? req.ingredients.join(" + ")}
                   {req.generic_title && req.ingredients.length > 0 && (
-                    <span className="block text-xs text-ink-400">
+                    <span className="block text-xs text-fog/70">
                       {req.ingredients.join(" + ")}
                     </span>
                   )}
                 </td>
-                <td className="px-4 py-3 text-ink-700">
+                <td className="px-4 py-3 text-mist">
                   {req.strength_parts.length > 0
                     ? req.strength_parts.join(" + ")
                     : "—"}
@@ -260,8 +260,8 @@ export default function AdminTable({
                 <td className="px-4 py-3">
                   <SourceCell req={req} />
                 </td>
-                <td className="px-4 py-3 text-ink-700">{req.scan_count}</td>
-                <td className="px-4 py-3 text-xs text-ink-500">
+                <td className="px-4 py-3 text-mist">{req.scan_count}</td>
+                <td className="px-4 py-3 text-xs text-fog">
                   {formatDate(req.first_seen)}
                   <span className="block">{formatDate(req.last_seen)}</span>
                 </td>

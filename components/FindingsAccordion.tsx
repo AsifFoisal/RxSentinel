@@ -23,8 +23,8 @@ export default function FindingsAccordion({
 }: {
   findings: Finding[];
 }) {
-  // Collapsed by default — the long English detail lives behind the
-  // "বিস্তারিত দেখুন" expander.
+  // Collapsed by default — the longer Bangla detail and action sit
+  // behind the "বিস্তারিত দেখুন" expander (see findingBangla).
   const [open, setOpen] = useState<number | null>(null);
 
   if (findings.length === 0) {
@@ -75,19 +75,11 @@ export default function FindingsAccordion({
                   className="overflow-hidden"
                 >
                   <div className="space-y-2 border-t border-white/10 px-4 py-4 text-sm text-fog">
-                    <p>{f.detail}</p>
-                    {f.management && (
-                      <p>
-                        <span className="font-medium text-mist">কী করবেন: </span>
-                        {f.management}
-                      </p>
-                    )}
-                    {f.action && (
-                      <p>
-                        <span className="font-medium text-mist">করণীয়: </span>
-                        {f.action}
-                      </p>
-                    )}
+                    <p>{b.detail}</p>
+                    <p>
+                      <span className="font-medium text-mist">কী করবেন: </span>
+                      {b.action}
+                    </p>
                     {f.source && (
                       <p className="text-xs text-fog">
                         সূত্র:{" "}

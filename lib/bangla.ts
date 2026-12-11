@@ -46,26 +46,47 @@ export function severityLabel(severity: string): string {
 export interface FindingBangla {
   headline: string;
   sentence: string;
+  /** Longer explanation for the "বিস্তারিত দেখুন" expander — Bangla,
+      built from the finding's structured fields, never the engine's
+      raw English detail text. */
+  detail: string;
+  /** What to do — the "কী করবেন" line. */
+  action: string;
 }
 
 /**
- * Every finding kind safety_engine.py emits → a short Bangla headline
- * + ONE simple sentence. The long English detail/management text is
- * never translated; it goes behind the "বিস্তারিত দেখুন" expander.
+ * Every finding kind safety_engine.py emits → a Bangla headline,
+ * sentence, longer detail and action. Templates are built from the
+ * finding's structured fields (ingredient_a/b, ingredient, medicine,
+ * medicines, expiry, days_left), so medicine/ingredient names and
+ * numbers stay as the engine reported them. The engine's English
+ * detail/management prose is NOT shown — for interactions the
+ * mechanism text stays English-only upstream, so the detail here is
+ * a plain Bangla statement of what was checked.
  */
 export function findingBangla(f: Finding): FindingBangla {
+  const a = f.ingredient_a ?? "";
+  const b = f.ingredient_b ?? "";
+  const pair = a && b ? `${a} ও ${b}` : "";
+  const meds = f.medicines?.join(", ") ?? "";
   switch (f.code) {
     case "duplicate_ingredient":
       return {
         headline: "একই উপাদান দুইবার আছে",
         sentence:
           "একই উপাদান দুটি ওষুধে আছে — একদিনের মোট মাত্রা বেশি হয়ে যেতে পারে।",
+        detail: `${f.ingredient ?? "একই উপাদান"} উপাদানটি ${meds || "দুটি ওষুধে"} আছে। দুটি একসাথে খেলে একদিনের মোট মাত্রা নিরাপদ সীমার উপরে যেতে পারে, অথচ আলাদাভাবে দেখলে সেটা বোঝা যায় না।`,
+        action: "দুটি ওষুধই আসলে দরকার কি না, ফার্মাসিস্ট বা ডাক্তারকে জিজ্ঞেস করুন।",
       };
     case "interaction_unknown":
       return {
         headline: "তথ্য নেই",
         sentence:
           "এই দুটি ওষুধ একসাথে খাওয়া নিয়ে আমাদের কাছে তথ্য নেই — নিশ্চিত হতে ফার্মাসিস্টকে জিজ্ঞেস করুন।",
+        detail: pair
+          ? `${pair} একসাথে খাওয়া নিয়ে ইন্টারঅ্যাকশন ডাটাবেজে কোনো তথ্য পাওয়া যায়নি। মানে এই জোড়াটি যাচাই করা হয়নি — নিরাপদ বলে ধরে নেওয়া যাবে না।`
+          : "এই দুটি ওষুধ একসাথে খাওয়া নিয়ে ইন্টারঅ্যাকশন ডাটাবেজে কোনো তথ্য পাওয়া যায়নি। মানে এই জোড়াটি যাচাই করা হয়নি — নিরাপদ বলে ধরে নেওয়া যাবে না।",
+        action: "এই সংমিশ্রণ সম্পর্কে ফার্মাসিস্ট বা ডাক্তারকে জিজ্ঞেস করুন।",
       };
     case "interaction":
       if (f.severity === "Major") {
@@ -73,6 +94,10 @@ export function findingBangla(f: Finding): FindingBangla {
           headline: "একসাথে খাওয়া ঝুঁকিপূর্ণ",
           sentence:
             "এই দুটি ওষুধ একসাথে খেলে গুরুতর সমস্যা হতে পারে। ডাক্তার বা ফার্মাসিস্টকে জিজ্ঞেস করুন।",
+          detail: pair
+            ? `${pair} একসাথে খেলে গুরুতর মিথস্ক্রিয়া হতে পারে বলে ডাটাবেজে চিহ্নিত আছে। নিজে থেকে এই সংমিশ্রণ এড়িয়ে চলুন, ডাক্তার বা ফার্মাসিস্টের পরামর্শ নিন।`
+            : "এই দুটি ওষুধ একসাথে খেলে গুরুতর মিথস্ক্রিয়া হতে পারে বলে ডাটাবেজে চিহ্নিত আছে।",
+          action: "একসাথে খাওয়ার আগে অবশ্যই ডাক্তার বা ফার্মাসিস্টকে জিজ্ঞেস করুন।",
         };
       }
       if (f.severity === "Moderate") {
@@ -80,52 +105,76 @@ export function findingBangla(f: Finding): FindingBangla {
           headline: "একসাথে খেলে সমস্যা হতে পারে",
           sentence:
             "এই দুটি ওষুধ একসাথে খেলে সমস্যা হতে পারে — সতর্ক থাকুন, ডাক্তার বা ফার্মাসিস্টকে জানান।",
+          detail: pair
+            ? `${pair} একসাথে খেলে মাঝারি মিথস্ক্রিয়া হতে পারে বলে ডাটাবেজে চিহ্নিত আছে।`
+            : "এই দুটি ওষুধ একসাথে খেলে মাঝারি মিথস্ক্রিয়া হতে পারে।",
+          action: "একসাথে খাওয়ার আগে ডাক্তার বা ফার্মাসিস্টকে জিজ্ঞেস করুন।",
         };
       }
       if (f.severity === "Minor") {
         return {
           headline: "সামান্য মিথস্ক্রিয়া",
           sentence: "এই দুটি ওষুধ একসাথে খেলে সামান্য সমস্যা হতে পারে।",
+          detail: pair
+            ? `${pair} একসাথে খেলে সামান্য মিথস্ক্রিয়া হতে পারে বলে ডাটাবেজে চিহ্নিত আছে।`
+            : "এই দুটি ওষুধ একসাথে খেলে সামান্য মিথস্ক্রিয়া হতে পারে।",
+          action: "সাধারণত সামলানো যায় — তবু ফার্মাসিস্টকে জানিয়ে রাখুন।",
         };
       }
       return {
         headline: "তথ্য নেই",
         sentence:
           "এই দুটি ওষুধ একসাথে খাওয়া নিয়ে আমাদের কাছে তথ্য নেই — নিশ্চিত হতে ফার্মাসিস্টকে জিজ্ঞেস করুন।",
+        detail: pair
+          ? `${pair} একসাথে খাওয়া নিয়ে ইন্টারঅ্যাকশন ডাটাবেজে কোনো তথ্য পাওয়া যায়নি। মানে এই জোড়াটি যাচাই করা হয়নি।`
+          : "এই দুটি ওষুধ একসাথে খাওয়া নিয়ে তথ্য পাওয়া যায়নি।",
+        action: "এই সংমিশ্রণ সম্পর্কে ফার্মাসিস্ট বা ডাক্তারকে জিজ্ঞেস করুন।",
       };
     case "dose_over_max":
       return {
         headline: "মাত্রা বেশি",
         sentence: "একদিনের মোট মাত্রা নিরাপদ সীমার বেশি হয়ে গেছে।",
+        detail: `${f.ingredient ?? "এই উপাদানের"} মোট দৈনিক মাত্রা নিরাপদ সীমার বেশি হয়ে গেছে (${meds})। এমন অবস্থায় এই সংমিশ্রণ যেমন আছে তেমন খাওয়া ঠিক নয়।`,
+        action: "আজই ফার্মাসিস্ট বা ডাক্তারকে জিজ্ঞেস করুন — নিজের মতো মাত্রা বদলাবেন না।",
       };
     case "dose_near_max":
       return {
         headline: "মাত্রা সীমার কাছাকাছি",
         sentence: "একদিনের মোট মাত্রা নিরাপদ সীমার কাছাকাছি চলে এসেছে।",
+        detail: `${f.ingredient ?? "এই উপাদানের"} মোট দৈনিক মাত্রা নিরাপদ সীমার কাছাকাছি চলে এসেছে (${meds})। আর এক ডোজ, বা একই উপাদানযুক্ত আরেকটি ওষুধ যোগ করলেই সীমা পেরিয়ে যেতে পারে।`,
+        action: "একই উপাদানযুক্ত আরেকটি ওষুধ যোগ করার আগে ফার্মাসিস্টকে জিজ্ঞেস করুন।",
       };
     case "dose_max_unknown":
       return {
         headline: "মাত্রার তথ্য নেই",
         sentence:
           "এই উপাদানের দৈনিক সর্বোচ্চ মাত্রার তথ্য আমাদের কাছে নেই, তাই যাচাই করা যায়নি।",
+        detail: `${f.ingredient ?? "এই উপাদানগুলোর"} দৈনিক সর্বোচ্চ মাত্রার তথ্য আমাদের কাছে নেই, তাই মোট মাত্রা নিরাপদ কি না যাচাই করা যায়নি। মানে এটি যাচাই করা হয়নি — নিরাপদ বলে ধরে নেওয়া যাবে না।`,
+        action: "দৈনিক নিরাপদ সীমা কত, ফার্মাসিস্ট বা ডাক্তারকে জিজ্ঞেস করুন।",
       };
     case "expired":
       return {
         headline: "মেয়াদ শেষ",
         sentence:
           "এই ওষুধের মেয়াদ শেষ হয়ে গেছে — এটি খাবেন না, ফার্মেসিতে ফেরত দিন।",
+        detail: `${f.medicine ?? "এই ওষুধটির"} মেয়াদ ${f.expiry ?? ""} তারিখে শেষ হয়ে গেছে। মেয়াদ শেষ ওষুধ খাওয়া ঠিক নয়।`,
+        action: "এই ওষুধটি খাবেন না — ফার্মেসিতে ফেরত দিন।",
       };
     case "expiring_soon":
       return {
         headline: "মেয়াদ শীঘ্রই শেষ হবে",
         sentence:
           "এই ওষুধের মেয়াদ শীঘ্রই শেষ হবে — ব্যবহারের আগে মেয়াদ দেখে নিন।",
+        detail: `${f.medicine ?? "এই ওষুধটির"} মেয়াদ ${f.expiry ?? ""} তারিখে শেষ হবে${f.days_left != null ? ` (আর ${f.days_left} দিন)` : ""}। মেয়াদ শেষ হওয়ার আগেই এই প্যাক শেষ করুন, আর নতুন প্যাক কেনার আগে তার মেয়াদও দেখে নিন।`,
+        action: "মেয়াদের আগেই ব্যবহার করুন; নতুন প্যাক কেনার সময় মেয়াদ যাচাই করুন।",
       };
     case "expiry_unparseable":
       return {
         headline: "মেয়াদ পড়া যায়নি",
         sentence:
           "এই ওষুধের মেয়াদের তারিখ পড়া যায়নি — প্যাকেটে দেখে নিন।",
+        detail: `${f.medicine ?? "এই ওষুধটির"} মেয়াদের তারিখ পড়া যায়নি, তাই মেয়াদ যাচাই করা হয়নি। প্যাকেটে ছাপা তারিখ দেখে নিন।`,
+        action: "প্যাকেট থেকে মেয়াদের তারিখ পড়ে আবার দিন YYYY-MM আকারে।",
       };
     // Not listed in the spec, but the engine emits it (assess() for a
     // medicine the database does not carry) — map it, don't drop it.
@@ -134,13 +183,18 @@ export function findingBangla(f: Finding): FindingBangla {
         headline: "ওষুধটি চেনা যায়নি",
         sentence:
           "এই ওষুধটি আমাদের ডাটাবেজে পাওয়া যায়নি, তাই নিরাপত্তা যাচাইয়ে ধরা হয়নি।",
+        detail: `${f.medicine ?? "এই ওষুধটি"} আমাদের ডাটাবেজে পাওয়া যায়নি, তাই এর উপাদান ও নিরাপত্তা যাচাই করা যায়নি। ভুল নাম পড়া হয়ে থাকতে পারে।`,
+        action: "বানান ঠিক আছে কি না দেখুন, অথবা ওষুধটি ডাটাবেজে যোগ করতে অ্যাডমিনকে জানান।",
       };
     default:
-      // Unknown future kind: never hide the finding, fall back to the
-      // engine's own title so nothing is lost.
+      // Unknown future kind: never hide the finding. The engine title
+      // is English, so pair it with a Bangla framing line instead of
+      // presenting it as-is.
       return {
         headline: "যাচাইয়ে সমস্যা পাওয়া গেছে",
-        sentence: f.title,
+        sentence: "নিচের বিবরণ দেখুন।",
+        detail: f.title,
+        action: "বিস্তারিত বিষয়ে ফার্মাসিস্ট বা ডাক্তারকে জিজ্ঞেস করুন।",
       };
   }
 }

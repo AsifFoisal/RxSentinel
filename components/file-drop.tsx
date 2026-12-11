@@ -1065,6 +1065,10 @@ export function FileDrop({
           <span className="mt-1 block text-sm text-fog">
             ছাপা বা হাতের লেখা — RxSentinel নিজেই চিনে নেবে।
           </span>
+          <span className="mt-1 block text-xs text-fog/80">
+            💡 মেয়াদের তারিখ দেখতে চাইলে প্যাকেটের গায়ে/পেছনে EXP লেখা
+            অংশের ছবিও দিন — একসাথে দুই দিকের ছবি দেওয়া চলবে।
+          </span>
         </motion.button>
       </motion.div>
 

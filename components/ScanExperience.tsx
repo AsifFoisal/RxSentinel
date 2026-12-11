@@ -18,7 +18,34 @@ import ResultsView from "@/components/ResultsView";
 import ReportPrintView from "@/components/ReportPrintView";
 import ChatPanel from "@/components/ChatPanel";
 
-export default function ScanExperience() {
+/**
+ * `compact` / `inModal` render the same flow for an embedded surface
+ * (the landing's capsule modal): the page hero, the chat and the
+ * phone-only fixed bottom bar are left out, and the spacing tightens.
+ *
+ * `surface="capsule"` is the landing capsule's upload step: only the
+ * drop zone + camera button, and the result is handed to the host
+ * (`onResult`) instead of being rendered inline — the landing opens
+ * its own results modal for it.
+ *
+ * `onScanStateChange` lets the host know a scan is in flight — the
+ * capsule refuses to close mid-scan.
+ */
+export default function ScanExperience({
+  compact = false,
+  inModal = false,
+  surface,
+  onScanStateChange,
+  onResult,
+}: {
+  compact?: boolean;
+  inModal?: boolean;
+  surface?: "capsule";
+  onScanStateChange?: (scanning: boolean) => void;
+  onResult?: (scan: ScanResponse) => void;
+} = {}) {
+  const embedded = compact || inModal || surface === "capsule";
+  const capsule = surface === "capsule";
   const [files, setFiles] = useState<File[]>([]);
   const [list, setList] = useState<ScanList>("prescription");
   // Reader mode: "auto" (OCR first, AI fallback) or "llm" (AI only).
@@ -33,6 +60,9 @@ export default function ScanExperience() {
   const [scanStep, setScanStep] = useState(0);
   const [scan, setScan] = useState<ScanResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // Bumped after a capsule scan hands its result off, so the upload
+  // area starts empty next time the capsule opens.
+  const [formReset, setFormReset] = useState(0);
   // Key of the file the latest scan ran for, so re-dropping the same
   // file does not scan it twice. Cleared when the file is removed.
   const autoScannedKey = useRef<string | null>(null);
@@ -60,6 +90,7 @@ export default function ScanExperience() {
     const target = filesOverride ?? files;
     if (target.length === 0 || scanning) return;
     setScanning(true);
+    onScanStateChange?.(true);
     setScanSource(source);
     setScanStep(0);
     setError(null);
@@ -72,6 +103,7 @@ export default function ScanExperience() {
     if (target.length <= 1) {
       stepTimer.current = setTimeout(() => setScanStep(1), 1200);
     }
+    let finished: ScanResponse | null = null;
     try {
       const result =
         target.length === 1
@@ -84,6 +116,7 @@ export default function ScanExperience() {
       if (stepTimer.current) clearTimeout(stepTimer.current);
       setScanStep(2);
       setScan(result);
+      finished = result;
       // Let the "Done" step show briefly before the modal closes.
       await new Promise<void>((resolve) => {
         doneTimer.current = setTimeout(() => resolve(), 800);
@@ -99,6 +132,16 @@ export default function ScanExperience() {
       if (stepTimer.current) clearTimeout(stepTimer.current);
       if (doneTimer.current) clearTimeout(doneTimer.current);
       setScanning(false);
+      onScanStateChange?.(false);
+      // Capsule surface: hand the result to the host after the scan
+      // flag clears, so its close/open calls are not blocked as
+      // "scan in flight". The host shows the report in its own modal.
+      if (capsule && finished) {
+        setFiles([]);
+        autoScannedKey.current = null;
+        setFormReset((n) => n + 1);
+        onResult?.(finished);
+      }
     }
   };
 
@@ -175,25 +218,27 @@ export default function ScanExperience() {
   const report: SafetyReport | null = scan?.report ?? null;
 
   return (
-    <div className="space-y-8">
-      {/* Hero */}
-      <motion.div
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-        className="print-hide pt-2 text-center sm:pt-4"
-      >
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-accent">
-          ওষুধের নিরাপত্তা যাচাই
-        </p>
-        <h1 className="mx-auto mt-3 max-w-2xl font-display text-3xl font-bold leading-tight tracking-tight text-mist sm:text-4xl">
-          প্রেসক্রিপশন যাচাই করুন কয়েক সেকেন্ডে
-        </h1>
-        <p className="mx-auto mt-3 max-w-xl text-base text-fog">
-          প্রেসক্রিপশন বা ওষুধের প্যাকেটের ছবি দিন। RxSentinel ওষুধগুলো
-          পড়ে মিথস্ক্রিয়া, একই উপাদান, মাত্রা ও মেয়াদ যাচাই করবে।
-        </p>
-      </motion.div>
+    <div className={embedded ? "space-y-4" : "space-y-8"}>
+      {/* Hero — the page's own intro; the capsule modal has a header. */}
+      {!embedded && (
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+          className="print-hide pt-2 text-center sm:pt-4"
+        >
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-accent">
+            ওষুধের নিরাপত্তা যাচাই
+          </p>
+          <h1 className="mx-auto mt-3 max-w-2xl font-display text-3xl font-bold leading-tight tracking-tight text-mist sm:text-4xl">
+            প্রেসক্রিপশন যাচাই করুন কয়েক সেকেন্ডে
+          </h1>
+          <p className="mx-auto mt-3 max-w-xl text-base text-fog">
+            প্রেসক্রিপশন বা ওষুধের প্যাকেটের ছবি দিন। RxSentinel ওষুধগুলো
+            পড়ে মিথস্ক্রিয়া, একই উপাদান, মাত্রা ও মেয়াদ যাচাই করবে।
+          </p>
+        </motion.div>
+      )}
 
       <div className="print-hide">
         <ScanForm
@@ -205,6 +250,8 @@ export default function ScanExperience() {
           onCameraCapture={handleCameraCapture}
           reader={reader}
           onReaderChange={handleReaderChange}
+          minimal={capsule}
+          resetSignal={formReset}
         />
       </div>
 
@@ -230,7 +277,7 @@ export default function ScanExperience() {
       )}
 
       <AnimatePresence>
-        {scan && (
+        {scan && !capsule && (
           <motion.div
             key="results"
             initial={{ opacity: 0, y: 16 }}
@@ -248,33 +295,38 @@ export default function ScanExperience() {
         )}
       </AnimatePresence>
 
-      {/* Print-only Bangla report — hidden on screen. */}
-      {scan && (
+      {/* Print-only Bangla report — hidden on screen. The capsule
+          surface prints from the landing's own results modal. */}
+      {scan && !capsule && (
         <ReportPrintView
           prescription={scan.prescription}
           report={scan.report}
         />
       )}
 
-      <div className="print-hide">
-        <ChatPanel prescription={prescription} report={report} />
-      </div>
+      {!embedded && (
+        <div className="print-hide">
+          <ChatPanel prescription={prescription} report={report} />
+        </div>
+      )}
 
       {/* Sticky bottom action bar — phones only, app-like. The scan
           starts automatically on drop or capture, so this is only the
           PDF print now. */}
-      <div className="print-hide fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-[#0b1220]/95 pb-safe backdrop-blur-md md:hidden">
-        <div className="px-4 py-3">
-          <button
-            type="button"
-            onClick={printReport}
-            disabled={!scan?.report}
-            className="min-h-12 w-full rounded-xl bg-accent text-sm font-semibold text-[#04211c] shadow-soft transition hover:bg-accent/90 disabled:cursor-not-allowed disabled:bg-white/10 disabled:text-fog"
-          >
-            PDF ডাউনলোড
-          </button>
+      {!embedded && (
+        <div className="print-hide fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-[#0b1220]/95 pb-safe backdrop-blur-md md:hidden">
+          <div className="px-4 py-3">
+            <button
+              type="button"
+              onClick={printReport}
+              disabled={!scan?.report}
+              className="min-h-12 w-full rounded-xl bg-accent text-sm font-semibold text-[#04211c] shadow-soft transition hover:bg-accent/90 disabled:cursor-not-allowed disabled:bg-white/10 disabled:text-fog"
+            >
+              PDF ডাউনলোড
+            </button>
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }

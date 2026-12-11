@@ -125,6 +125,112 @@
   }
 }
 
+/* ---------- Landing theme utilities (app pages) ----------
+   The landing's look is expressed in app/(landing)/landing.css. These
+   are the same elements the app pages reuse, so /scan and /reconcile
+   read as one product with the landing rather than a separate panel:
+   the oversized ghost word, the accent tag, the hairline card with a
+   warm hover lift, and the two pill buttons. */
+
+/* Oversized watermark numeral behind a section's copy. */
+@utility theme-ghost {
+  position: absolute;
+  top: -0.55em;
+  left: -0.06em;
+  z-index: 0;
+  font-family: var(--font-space-grotesk), "Space Grotesk", sans-serif;
+  font-weight: 700;
+  font-size: clamp(4.5rem, 9vw, 7.5rem);
+  line-height: 1;
+  color: rgb(255 255 255 / 0.035);
+  user-select: none;
+  pointer-events: none;
+}
+
+/* Accent pill that opens a section — the landing's `.tag`. */
+@utility theme-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--color-accent) 45%, transparent);
+  background: color-mix(in srgb, var(--color-accent) 10%, transparent);
+  padding: 0.4rem 1rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--color-accent);
+}
+
+/* Section headline with an accented second clause. */
+@utility theme-hl {
+  color: var(--color-accent);
+}
+
+/* The landing's card: faint fill, one hairline, teal on hover. */
+@utility theme-card {
+  border: 1px solid rgb(255 255 255 / 0.09);
+  border-radius: 1rem;
+  background: rgb(255 255 255 / 0.04);
+  transition:
+    border-color 0.3s ease,
+    background-color 0.3s ease,
+    transform 0.3s ease;
+}
+
+/* Primary pill — the landing's `.btn.solid`. Dark ink text on the
+   teal→sky gradient; the one loud control on a page. */
+@utility theme-btn-solid {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #14b8a6, #0ea5e9);
+  padding: 0.7rem 1.35rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #04121a;
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 30px rgb(20 184 166 / 0.25);
+  }
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.4;
+    transform: none;
+    box-shadow: none;
+  }
+}
+
+/* Quiet pill — the landing's `.btn`. */
+@utility theme-btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 999px;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  background: transparent;
+  padding: 0.7rem 1.35rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-mist);
+  transition:
+    border-color 0.25s ease,
+    background-color 0.25s ease;
+  &:hover {
+    border-color: color-mix(in srgb, var(--color-accent) 45%, transparent);
+    background: rgb(255 255 255 / 0.05);
+  }
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.4;
+  }
+}
+
 /* Print: only the Bangla report (ReportPrintView) prints — the app
    chrome (header, hero, form, chat, bottom bar) and the on-screen
    results stay on screen. */

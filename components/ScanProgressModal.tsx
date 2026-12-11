@@ -96,7 +96,7 @@ export default function ScanProgressModal({
               {STEPS.map((label, i) => (
                 <li key={label} className="flex items-center gap-3 text-sm">
                   <span
-                    className={`grid h-6 w-6 shrink-0 place-items-center rounded-full text-xs font-semibold ${
+                    className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full font-grotesk text-xs font-semibold leading-none ${
                       i < step
                         ? "bg-brand-600 text-white"
                         : i === step
@@ -104,7 +104,18 @@ export default function ScanProgressModal({
                           : "bg-white/10 text-fog"
                     }`}
                   >
-                    {i < step ? "✓" : i + 1}
+                    {/* Space Grotesk digits sit ~1px high in their em box
+                        and the ✓ glyph ~2px high, so each gets its own
+                        nudge. (Measured against the rendered discs.) */}
+                    <span
+                      className={
+                        i < step
+                          ? "translate-y-[2px]"
+                          : "translate-y-[0.5px]"
+                      }
+                    >
+                      {i < step ? "✓" : i + 1}
+                    </span>
                   </span>
                   <span
                     className={

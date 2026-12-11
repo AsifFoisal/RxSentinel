@@ -223,7 +223,7 @@ export default function CameraCapture({
                   type="button"
                   onClick={onClose}
                   aria-label="ক্যামেরা বন্ধ করুন"
-                  className="grid min-h-11 min-w-11 place-items-center rounded-full text-xl leading-none text-white/70 transition hover:bg-white/10 hover:text-white"
+                  className="flex min-h-11 min-w-11 items-center justify-center rounded-full text-xl leading-none text-white/70 transition hover:bg-white/10 hover:text-white"
                 >
                   ✕
                 </button>
@@ -242,7 +242,7 @@ export default function CameraCapture({
                     className="h-full w-full object-cover"
                   />
                   {!error && !ready && (
-                    <p className="absolute inset-0 grid place-items-center text-sm text-white/70">
+                    <p className="absolute inset-0 flex items-center justify-center text-sm text-white/70">
                       ক্যামেরা চালু হচ্ছে…
                     </p>
                   )}
@@ -310,12 +310,13 @@ export default function CameraCapture({
                   onClick={capture}
                   disabled={!ready || !!error}
                   aria-label="ছবি তুলুন"
-                  className="grid h-16 w-16 place-items-center rounded-full bg-white ring-4 ring-white/30 transition hover:scale-105 disabled:cursor-not-allowed disabled:opacity-40"
+                  className="flex h-16 w-16 items-center justify-center rounded-full bg-white ring-4 ring-white/30 transition hover:scale-105 disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   <span className="block h-12 w-12 rounded-full bg-white ring-2 ring-ink-300" />
                 </button>
                 <p className="text-xs text-white/60">
-                  প্রেসক্রিপশন বা প্যাকেট ফ্রেমে রেখে ট্যাপ করুন।
+                  প্রেসক্রিপশন বা প্যাকেট ফ্রেমে রেখে ট্যাপ করুন। মেয়াদ
+                  দেখতে EXP লেখা অংশও তুলুন।
                 </p>
               </div>
             ) : (
