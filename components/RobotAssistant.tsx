@@ -186,7 +186,7 @@ export default function RobotAssistant() {
     // buffer mid-transition and make the robot vanish briefly.
     // Open: shrink hard so only its head/shoulders peek out below
     // the chat panel, freeing the screen height for the panel.
-    robotApiRef.current?.setScale(nextOpen ? 0.36 : 1);
+    robotApiRef.current?.setScale(nextOpen ? 0.52 : 1);
     if (nextOpen) robotApiRef.current?.setState("talking");
   };
 
@@ -229,11 +229,11 @@ export default function RobotAssistant() {
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
             // Tall panel anchored downward against the robot peek.
             // Height = viewport minus bottom inset (16/24) + robot
-            // peek box (~112/128) + gap (8) + top margin (~16/24), so
+            // peek box (144/176) + gap (8) + top margin (~16/24), so
             // the box sits a bit down from the screen top — fully
-            // visible, never cut — and the robot peek below it always
-            // has its full box. No wrapper cap (that crushed the robot).
-            className="flex h-[calc(100dvh-10.5rem)] w-[min(400px,calc(100vw-2rem))] shrink-0 flex-col overflow-hidden rounded-3xl border border-white/12 bg-[#0b1220]/95 shadow-2xl backdrop-blur-md sm:h-[calc(100dvh-12rem)]"
+            // visible, never cut — and the (bigger) robot peek below
+            // it always has its full box.
+            className="flex h-[calc(100dvh-12rem)] w-[min(400px,calc(100vw-2rem))] shrink-0 flex-col overflow-hidden rounded-3xl border border-white/12 bg-[#0b1220]/95 shadow-2xl backdrop-blur-md sm:h-[calc(100dvh-14rem)]"
             aria-label="রোবট সহকারী চ্যাট"
           >
             <header className="flex items-center gap-3 border-b border-white/10 px-4 py-3">
@@ -395,13 +395,13 @@ export default function RobotAssistant() {
           aria-label={open ? "রোবট চ্যাট বন্ধ করুন" : "রোবটের সাথে কথা বলুন"}
           aria-expanded={open}
           className={`relative block cursor-grab touch-none items-center justify-center overflow-visible rounded-[2rem] transition-[height] duration-300 active:cursor-grabbing ${
-            // Open: the BOX also shrinks (h-28/32) so panel + robot
+            // Open: the BOX also shrinks (h-36/44) so panel + robot
             // fit the viewport with the robot peek visible. The box
             // resize happens once per open/close toggle while the
             // in-scene shrink animates — the robot stays visible
             // throughout (verified); closed: full-size box.
             open
-              ? "h-28 w-36 sm:h-32 sm:w-44"
+              ? "h-36 w-36 sm:h-44 sm:w-44"
               : "h-44 w-36 sm:h-56 sm:w-44"
           } ${
             hasGl
