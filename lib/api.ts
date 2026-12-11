@@ -72,6 +72,10 @@ export interface Finding {
   verified_via?: string;
   mechanism_source?: string;
   action?: string;
+  /** Authenticity findings: what the pack said vs what our DB has. */
+  spoken?: string;
+  database?: string;
+  batch?: string;
 }
 
 export interface SafetyReport {
