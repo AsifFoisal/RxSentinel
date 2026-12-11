@@ -218,7 +218,7 @@ export default function RobotAssistant() {
   };
 
   return (
-    <div className="print-hide fixed right-4 bottom-4 z-[70] flex max-h-[calc(100dvh-2rem)] flex-col items-end gap-2 sm:right-6 sm:bottom-6 sm:max-h-[calc(100dvh-3rem)]">
+    <div className="print-hide fixed right-4 bottom-4 z-[70] flex flex-col items-end gap-2 sm:right-6 sm:bottom-6">
       <AnimatePresence>
         {open && (
           <motion.section
@@ -227,13 +227,13 @@ export default function RobotAssistant() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 12, scale: 0.97 }}
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            // Tall panel anchored downward against the robot.
-            // Height = all space left above the robot's peek strip
-            // (bottom inset + peek + gap + a small top margin), so
+            // Tall panel anchored downward against the robot peek.
+            // Height = viewport minus bottom inset (16/24) + robot
+            // peek box (~112/128) + gap (8) + top margin (~16/24), so
             // the box sits a bit down from the screen top — fully
-            // visible, never cut — while staying as tall as possible.
-            // The wrapper's max-h keeps the whole stack on-screen.
-            className="flex h-[calc(100dvh-8.5rem)] w-[min(400px,calc(100vw-2rem))] shrink-0 flex-col overflow-hidden rounded-3xl border border-white/12 bg-[#0b1220]/95 shadow-2xl backdrop-blur-md sm:h-[calc(100dvh-9rem)]"
+            // visible, never cut — and the robot peek below it always
+            // has its full box. No wrapper cap (that crushed the robot).
+            className="flex h-[calc(100dvh-10.5rem)] w-[min(400px,calc(100vw-2rem))] shrink-0 flex-col overflow-hidden rounded-3xl border border-white/12 bg-[#0b1220]/95 shadow-2xl backdrop-blur-md sm:h-[calc(100dvh-12rem)]"
             aria-label="রোবট সহকারী চ্যাট"
           >
             <header className="flex items-center gap-3 border-b border-white/10 px-4 py-3">
@@ -394,16 +394,15 @@ export default function RobotAssistant() {
           onPointerUp={onRobotPointerUp}
           aria-label={open ? "রোবট চ্যাট বন্ধ করুন" : "রোবটের সাথে কথা বলুন"}
           aria-expanded={open}
-          className={`relative block cursor-grab touch-none items-center justify-center overflow-visible rounded-[2rem] duration-300 active:cursor-grabbing ${
-            // Fixed large canvas in both states — the robot shrinks
-            // via in-scene scale (setScale), never via element resize,
-            // so it stays visible shrinking in real time. Only the
-            // fallback (no WebGL) box also shrinks with the state.
-            hasGl
-              ? "h-44 w-36 sm:h-56 sm:w-44"
-              : open
-                ? "h-28 w-24 sm:h-32 sm:w-28"
-                : "h-44 w-36 sm:h-56 sm:w-44"
+          className={`relative block cursor-grab touch-none items-center justify-center overflow-visible rounded-[2rem] transition-[height] duration-300 active:cursor-grabbing ${
+            // Open: the BOX also shrinks (h-28/32) so panel + robot
+            // fit the viewport with the robot peek visible. The box
+            // resize happens once per open/close toggle while the
+            // in-scene shrink animates — the robot stays visible
+            // throughout (verified); closed: full-size box.
+            open
+              ? "h-28 w-36 sm:h-32 sm:w-44"
+              : "h-44 w-36 sm:h-56 sm:w-44"
           } ${
             hasGl
               ? "bg-transparent"
