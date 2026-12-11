@@ -7,6 +7,7 @@ import Link from "next/link";
 import ScanExperience from "@/components/ScanExperience";
 import ResultsView from "@/components/ResultsView";
 import ReportPrintView from "@/components/ReportPrintView";
+import RobotAssistant from "@/components/RobotAssistant";
 import type { ScanResponse } from "@/lib/api";
 
 // Port of Asif's index.html landing: 6 scroll-driven sections with a
@@ -1636,6 +1637,10 @@ export default function LandingPage() {
           </div>
         </section>
       )}
+
+      {/* Floating 3D robot chatbot (homepage only) — scroll-driven,
+          grounded in our DB + web via /api/robot-chat. */}
+      <RobotAssistant />
     </div>
   );
 }

@@ -295,6 +295,27 @@ export async function sendChat(
   return jsonOrThrow<ChatResponse>(res);
 }
 
+/** Homepage robot assistant: general questions grounded in our
+    medicine database + live web search (POST /api/robot-chat).
+    Same wire shape as sendChat, no scan context. */
+export interface RobotChatResponse extends ChatResponse {
+  grounding: { db: boolean; web: boolean; terms: string[] };
+}
+
+export async function sendRobotChat(
+  messages: ChatMessage[],
+): Promise<RobotChatResponse> {
+  const res = await fetch(`${API_URL}/api/robot-chat`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      messages: messages.map(({ role, content }) => ({ role, content })),
+      context: {},
+    }),
+  });
+  return jsonOrThrow<RobotChatResponse>(res);
+}
+
 function adminHeaders(password: string): Record<string, string> {
   return { "X-Admin-Password": password };
 }
