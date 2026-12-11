@@ -218,7 +218,7 @@ export default function RobotAssistant() {
   };
 
   return (
-    <div className="print-hide fixed right-4 bottom-4 z-[70] flex flex-col items-end gap-3 sm:right-6 sm:bottom-6">
+    <div className="print-hide fixed right-4 bottom-4 z-[70] flex flex-col items-end gap-2 sm:right-6 sm:bottom-6">
       <AnimatePresence>
         {open && (
           <motion.section
@@ -227,10 +227,10 @@ export default function RobotAssistant() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 12, scale: 0.97 }}
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            // Fills the screen height left after the shrunken robot's
-            // peek strip below it (bottom-4 inset + ~88px robot peek
-            // + 12px gap), so panel + robot together fit the viewport.
-            className="flex h-[max(320px,calc(100dvh-7.5rem))] w-[min(400px,calc(100vw-2rem))] flex-col overflow-hidden rounded-3xl border border-white/12 bg-[#0b1220]/95 shadow-2xl backdrop-blur-md sm:h-[max(360px,calc(100dvh-8rem))]"
+            // Anchored downward against the robot (flex column pinned
+            // to bottom-4/6): fills all height left after the shrunken
+            // robot's peek strip, so panel bottom hugs the robot peek.
+            className="flex h-[max(320px,calc(100dvh-6rem))] w-[min(400px,calc(100vw-2rem))] flex-col overflow-hidden rounded-3xl border border-white/12 bg-[#0b1220]/95 shadow-2xl backdrop-blur-md sm:h-[max(360px,calc(100dvh-6.5rem))]"
             aria-label="রোবট সহকারী চ্যাট"
           >
             <header className="flex items-center gap-3 border-b border-white/10 px-4 py-3">
@@ -382,7 +382,7 @@ export default function RobotAssistant() {
       {/* Doctor robot toggle: 3D canvas when WebGL works, emoji
           otherwise. Drag horizontally to spin it; a plain click
           (no drag) opens/closes the chat. */}
-      <div className="group relative shrink-0">
+      <div className="relative shrink-0">
         <button
           type="button"
           onClick={onRobotClick}
@@ -391,7 +391,6 @@ export default function RobotAssistant() {
           onPointerUp={onRobotPointerUp}
           aria-label={open ? "রোবট চ্যাট বন্ধ করুন" : "রোবটের সাথে কথা বলুন"}
           aria-expanded={open}
-          title="টেনে ঘোরান • ক্লিক করলে চ্যাট খুলবে"
           className={`relative block cursor-grab touch-none items-center justify-center overflow-visible rounded-[2rem] duration-300 active:cursor-grabbing ${
             // Fixed large canvas in both states — the robot shrinks
             // via in-scene scale (setScale), never via element resize,
@@ -421,12 +420,6 @@ export default function RobotAssistant() {
             </span>
           )}
         </button>
-        <span className="pointer-events-none absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white shadow group-hover:scale-110">
-          ?
-        </span>
-        <span className="pointer-events-none absolute top-1/2 right-full mr-3 hidden -translate-y-1/2 rounded-full bg-[#0b1220]/90 px-3 py-1.5 text-xs font-medium whitespace-nowrap text-mist ring-1 ring-white/15 sm:block">
-          জিজ্ঞেস করুন 💬
-        </span>
       </div>
     </div>
   );
