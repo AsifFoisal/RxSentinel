@@ -361,3 +361,59 @@ export async function rejectMedicineRequest(
   );
   return jsonOrThrow<{ ok: boolean }>(res);
 }
+
+/* ---------------------------------------------------- medicines directory */
+
+export interface MedicineRow {
+  brand: string;
+  generic: string;
+  ingredients: string[];
+  strength_parts: string[];
+  dosage_form: string;
+  company: string;
+  medicine_type: string;
+  price_bdt: number | null;
+  price_as_of: string;
+  medex_url: string;
+}
+
+export interface MedicineSearchResponse {
+  items: MedicineRow[];
+  total: number;
+  page: number;
+  page_size: number;
+  query: string;
+  capped: boolean;
+}
+
+export interface MedicineDetail {
+  found: boolean;
+  brand?: string;
+  medicine?: MedicineRow;
+  monograph?: Record<string, string>;
+  disclaimer?: string;
+}
+
+/** Search the medicine database (brand / generic / ingredient / company).
+    Tiered server-side: brand-name hits first, then ingredient matches. */
+export async function searchMedicines(
+  q: string,
+  page = 1,
+  pageSize = 25,
+): Promise<MedicineSearchResponse> {
+  const params = new URLSearchParams({
+    q,
+    page: String(page),
+    page_size: String(pageSize),
+  });
+  const res = await fetch(`${API_URL}/api/medicines?${params}`);
+  return jsonOrThrow<MedicineSearchResponse>(res);
+}
+
+/** One brand + its generic monograph for the directory's detail panel. */
+export async function getMedicineDetail(brand: string): Promise<MedicineDetail> {
+  const params = new URLSearchParams({ brand });
+  const res = await fetch(`${API_URL}/api/medicines/detail?${params}`);
+  return jsonOrThrow<MedicineDetail>(res);
+}
+
